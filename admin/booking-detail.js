@@ -81,6 +81,10 @@ document.addEventListener('DOMContentLoaded', function () {
   // job that isn't a dumpster rental (see openStatusSheet() below) — set
   // from the loaded booking's own serviceType in render(), never guessed.
   var currentServiceType = null;
+  // Handed to the shared closeout sheet's review-message step.
+  var currentCustomer = null;
+  var currentServiceLabel = null;
+  var currentServiceCity = null;
   var currentCustomerReviewStatus = 'none';
   var savingInFlight = false;
   var toastTimer = null;
@@ -248,6 +252,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var serviceAddress = data.serviceAddress || null;
     bookingId = booking.id;
     currentServiceType = booking.serviceType;
+    currentCustomer = customer || null;
+    currentServiceLabel = booking.serviceLabel || null;
+    currentServiceCity = (serviceAddress && serviceAddress.city) || null;
 
     var name = customer ? [customer.firstName, customer.lastName].filter(Boolean).join(' ') : '';
     set('d-name', name || 'Unknown client');
@@ -532,6 +539,15 @@ document.addEventListener('DOMContentLoaded', function () {
     window.AdminJobCloseout.open({
       bookingId: bookingId,
       serviceType: currentServiceType,
+      customer: currentCustomer,
+      serviceLabel: currentServiceLabel,
+      city: currentServiceCity,
+      reviewRequestSentAt: currentReviewRequestSentAt,
+      // "Mark request sent" in the review step: refresh the Payments
+      // section so its Review request checkbox shows the new state.
+      onReviewRequestSent: function () {
+        reloadJobPayments();
+      },
       onComplete: function (result) {
         applyStatusDisplay(result.status);
         var messages = ['Status updated to Completed.'];

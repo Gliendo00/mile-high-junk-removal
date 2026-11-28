@@ -2091,6 +2091,14 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
   color: var(--color-neutral-600, #82796a);
   margin: 10px 2px 2px;
 }
+/* Review message step of the closeout sheet (admin/review-message.js). */
+.admin-review-msg-styles { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.admin-review-msg-styles .admin-btn { padding: 6px 12px; font-size: 13px; min-height: 0; }
+.admin-review-msg-styles .admin-btn[aria-pressed="true"] { background: var(--color-primary, #1f3d2b); border-color: var(--color-primary, #1f3d2b); color: #fff; }
+.admin-review-msg-offer { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 2px 2px 8px; cursor: pointer; }
+.admin-review-msg-text { width: 100%; font: inherit; font-size: 14px; line-height: 1.4; }
+.admin-review-msg-note { font-size: 13px; font-weight: 700; color: #1e5c3a; background: #eafaf0; border-radius: 8px; padding: 6px 10px; margin: 4px 0 8px; }
+.admin-sheet .admin-btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 .admin-sheet-list { display: flex; flex-direction: column; }
 .admin-sheet-option {
   display: flex;

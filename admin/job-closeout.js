@@ -153,7 +153,9 @@ window.AdminJobCloseout = (function () {
   }
 
   // opts: { bookingId, serviceType, onComplete(result), onCancel(),
-  // onStatusError(err) }
+  // onStatusError(err) }, plus optional details for the review-message
+  // step: customer { firstName, phone, email, reviewStatus }, serviceLabel,
+  // city, reviewRequestSentAt, onReviewRequestSent(sentAt)
   // result = { status, paymentSaved, paymentError, tipSaved, tipError }
   //
   // Phase 4 Stage 1: a dumpster_pickup booking carries no price/revenue/tip
@@ -346,8 +348,26 @@ window.AdminJobCloseout = (function () {
           }
 
           return chain.then(function () {
-            close();
+            // Once the job is saved as completed, the same sheet turns into
+            // the review-message step (admin/review-message.js) instead of
+            // closing. Pickup visits and pages that don't load that module
+            // close exactly as before. The caller's onComplete runs first
+            // either way, so its toast and refresh happen right away.
+            var showReviewStep = !isPickup && !!window.AdminReviewMessage;
+            if (!showReviewStep) close();
             if (opts.onComplete) opts.onComplete(result);
+            if (showReviewStep) {
+              clearSheet();
+              window.AdminReviewMessage.render(sheet, {
+                bookingId: bookingId,
+                customer: opts.customer || null,
+                serviceLabel: opts.serviceLabel || null,
+                city: opts.city || null,
+                alreadySentAt: opts.reviewRequestSentAt || null,
+                onSent: opts.onReviewRequestSent || null,
+                onDone: close,
+              });
+            }
           });
         })
         .catch(function (err) {

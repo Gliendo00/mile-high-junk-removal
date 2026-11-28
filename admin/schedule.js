@@ -686,6 +686,11 @@ document.addEventListener('DOMContentLoaded', function () {
         showToast(messages.join(' '), hadError ? 'error' : 'success');
         refreshCurrentView();
       },
+      // For the review-message step that follows completion.
+      customer: job.customer || null,
+      serviceLabel: job.serviceLabel || null,
+      city: (job.serviceAddress && job.serviceAddress.city) || null,
+      reviewRequestSentAt: job.reviewRequestSentAt || null,
     });
   }
 
