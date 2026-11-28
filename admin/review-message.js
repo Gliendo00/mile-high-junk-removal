@@ -14,12 +14,12 @@
 // Same DOM discipline as every other admin script: textContent only, never
 // innerHTML/insertAdjacentHTML/document.write.
 window.AdminReviewMessage = (function () {
-  // The link customers tap to leave a review. This is the business's
-  // Google Maps profile (same cid link the public site's schema uses).
-  // To open the "write a review" box directly, replace it with the
-  // "Ask for reviews" share link from Google Business Profile
-  // (it looks like https://g.page/r/XXXX/review).
-  var REVIEW_LINK = 'https://www.google.com/maps?cid=14327598877393898794';
+  // The link customers tap to leave a review: the "Ask for reviews" share
+  // link from Google Business Profile (supplied by the owner 2026-11-28).
+  // It opens the "write a review" box directly. It stays the same unless
+  // the Business Profile itself is deleted/replaced; if Google ever shows a
+  // different link under "Ask for reviews", paste the new one here.
+  var REVIEW_LINK = 'https://g.page/r/CSpNWaNE29XGEAE/review';
   var BUSINESS_NAME = 'Mile High Junk Removal';
 
   function el(tag, className, text) {
