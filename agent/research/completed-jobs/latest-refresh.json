@@ -1,8 +1,8 @@
 [
   {
     "serviceType": "junk_removal",
-    "city": "Centennial",
-    "accessNotes": "Retirement Home",
+    "city": "Denver",
+    "accessNotes": "Client had couch in the garage, ready to go.",
     "outcomeTag": "completed"
   },
   {
@@ -24,9 +24,15 @@
     "outcomeTag": "completed"
   },
   {
-    "serviceType": "dumpster_pickup",
-    "city": "Broomfield",
-    "accessNotes": "Client is doing a renovation on a fixed on flip home and needed another dumpster",
+    "serviceType": "junk_removal",
+    "city": "Denver",
+    "accessNotes": "💪🤍❤️🍒🍒Thank you Card!",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Denver",
+    "accessNotes": "When smooth client had branches in the front yard and random debris client has used us several times",
     "outcomeTag": "completed"
   }
 ]
