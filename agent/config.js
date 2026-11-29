@@ -20,6 +20,10 @@ module.exports = {
   // neither is "content" an SEO agent should be proposing copy changes to.
   PAGE_GLOB_DIR: SITE_ROOT,
   EXCLUDED_DIRS: new Set(["admin", "book", "node_modules", "api", "agent", "tests", "docs", "sql", ".git", ".vercel"]),
+  // 404.html is Vercel's not-found page, served at any missing URL. It is
+  // noindexed and intentionally has no canonical or schema, so it is not a
+  // content page the agent should audit or propose changes to.
+  EXCLUDED_PAGE_FILES: new Set(["404.html"]),
 
   SITEMAP_PATH: path.join(SITE_ROOT, "sitemap.xml"),
   ROBOTS_PATH: path.join(SITE_ROOT, "robots.txt"),

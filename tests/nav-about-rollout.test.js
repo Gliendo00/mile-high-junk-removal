@@ -17,7 +17,7 @@ const assert = require("assert");
 const SITE_DIR = path.join(__dirname, "..");
 
 // The exact 52-file target set the rollout used: every top-level .html page
-// (50 pre-existing pages + about.html + 4 SEO-expansion pages + Golden & Wheat Ridge) plus book/index.html. admin/ and
+// (50 pre-existing pages + about.html + 4 SEO-expansion pages + Golden & Wheat Ridge + 404.html) plus book/index.html. admin/ and
 // .vercel/ are intentionally out of scope (no shared nav there).
 const topLevelHtml = fs.readdirSync(SITE_DIR)
   .filter((f) => f.endsWith(".html"))
@@ -25,7 +25,7 @@ const topLevelHtml = fs.readdirSync(SITE_DIR)
 const files = topLevelHtml.concat(["book/index.html"]);
 
 assert.ok(files.includes("about.html"), "about.html must exist in the target set");
-assert.strictEqual(files.length, 60, `expected exactly 60 target files, found ${files.length}: ${files.join(", ")}`);
+assert.strictEqual(files.length, 61, `expected exactly 61 target files, found ${files.length}: ${files.join(", ")}`);
 
 let checked = 0;
 
@@ -36,7 +36,9 @@ for (const rel of files) {
 
   const isBook = rel === "book/index.html";
   const isAbout = rel === "about.html";
-  const aboutHref = isBook ? "../about.html" : "about.html";
+  // 404.html is served at any missing path (including nested ones), so its
+  // links are root-absolute.
+  const aboutHref = isBook ? "../about.html" : rel === "404.html" ? "/about.html" : "about.html";
 
   // About must appear exactly 3 times: desktop nav, mobile nav, footer.
   const aboutLinkRe = new RegExp(`<a href="${aboutHref.replace(/\./g, "\\.")}"[^>]*>About</a>`, "g");
@@ -60,7 +62,7 @@ for (const rel of files) {
   }
 }
 
-assert.strictEqual(checked, 60, `expected to check 60 files, checked ${checked}`);
+assert.strictEqual(checked, 61, `expected to check 61 files, checked ${checked}`);
 
 // --- Homepage #why-us section must remain completely intact ---------------
 

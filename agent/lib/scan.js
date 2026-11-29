@@ -15,6 +15,7 @@ function listPageFiles() {
     .readdirSync(config.PAGE_GLOB_DIR)
     .filter((name) => name.endsWith(".html"))
     .filter((name) => !config.EXCLUDED_DIRS.has(name))
+    .filter((name) => !(config.EXCLUDED_PAGE_FILES && config.EXCLUDED_PAGE_FILES.has(name)))
     .sort();
 }
 
