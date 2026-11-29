@@ -449,8 +449,11 @@
         // api/_lib/spam-protection.js): show the "customers only" notice.
         if (body && body.notice === 'solicitation') {
           document.getElementById('cf-solicitation-notice').hidden = false;
+        } else {
+          // Sales pitches are not customer leads, so they never count as
+          // generate_lead (keeps GA4 and imported ad conversions accurate).
+          trackLead();
         }
-        trackLead();
         form.style.display = 'none';
         successBox.style.display = 'flex';
         successBox.style.flexDirection = 'column';
