@@ -1195,6 +1195,17 @@
     var errorBox = document.getElementById('cf-error');
     var submitBtn = document.getElementById('cf-submit');
     var successBox = document.getElementById('cf-success');
+
+    // GA4: count a lead once, only after a confirmed successful submission
+    // (same generate_lead event as contact.html). Submissions the server
+    // flags as sales pitches are not counted, so ad conversion imports
+    // only see real customer requests.
+    var leadTracked = false;
+    function trackLead() {
+      if (leadTracked) return;
+      leadTracked = true;
+      if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead');
+    }
     var MAX_BYTES = 4 * 1024 * 1024;
     // performance.now() is a monotonic clock local to this page load, immune
     // to the system clock being changed — unlike Date.now(), it can't be
@@ -1275,6 +1286,8 @@
         // api/_lib/spam-protection.js): show the "customers only" notice.
         if (body && body.notice === 'solicitation') {
           document.getElementById('cf-solicitation-notice').hidden = false;
+        } else {
+          trackLead();
         }
         document.getElementById('cf-card').style.display = 'none';
         successBox.style.display = 'flex';
