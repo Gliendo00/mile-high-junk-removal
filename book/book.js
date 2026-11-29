@@ -78,6 +78,24 @@ document.addEventListener('DOMContentLoaded', function () {
     if (n === 2) { showJobDetailsPanel(); dumpsterDeliveryPicker.init(); }
     if (n === 4) prefDateTimePicker.init();
     if (n === 6) renderReview();
+    trackStepView(n);
+  }
+
+  // GA4: booking_step_view fires the first time each step is shown on this
+  // page load (going Back and Next again doesn't recount it), so GA4 can
+  // show where people leave the wizard. Tracking only; no effect on the flow.
+  var STEP_NAMES = { 1: 'service', 2: 'details', 3: 'photos', 4: 'date_time', 5: 'contact_info', 6: 'review' };
+  var stepsTracked = {};
+  function trackStepView(n) {
+    if (stepsTracked[n]) return;
+    stepsTracked[n] = true;
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'booking_step_view', {
+        step_number: n,
+        step_name: STEP_NAMES[n] || String(n),
+        service_type: state.serviceType || 'none'
+      });
+    }
   }
 
   // Dumpster rental collects its delivery date + time window together in
