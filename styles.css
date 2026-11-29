@@ -624,7 +624,7 @@ a.tag-outline:hover { background: var(--color-neon-deep); }
   background: var(--color-dark);
   box-shadow: 0 -2px 12px color-mix(in srgb, var(--color-neutral-900) 18%, transparent);
 }
-.sticky-cta-bar .btn { flex: 1; padding: 12px 10px; font-size: 14px; }
+.sticky-cta-bar .btn { flex: 1 1 auto; padding: 12px 10px; font-size: 14px; white-space: nowrap; }
 .sticky-cta-bar .btn-secondary { border-color: var(--color-neutral-100); color: var(--color-neutral-100); }
 @media (max-width: 860px) {
   .sticky-cta-bar { display: flex; }
@@ -790,6 +790,11 @@ body.public-site {
   .public-site h3 { font-size: 22px; }
   .public-site .card { padding: 18px; }
   .public-site .sticky-cta-bar .btn { padding: 12px 10px; }
+}
+@media (max-width: 359px) {
+  /* keep "Call 303-990-1812" + "Text a Photo" on one line each at 320px */
+  .public-site .sticky-cta-bar { gap: 8px; padding-inline: 10px; }
+  .public-site .sticky-cta-bar .btn { padding: 12px 8px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .public-site .btn { transition: none; }
