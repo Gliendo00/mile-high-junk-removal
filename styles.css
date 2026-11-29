@@ -275,10 +275,15 @@ a.tag-outline:hover { background: var(--color-neon-deep); }
 .mobile-menu a[aria-current='page'] { color: var(--color-accent-200); }
 .mobile-menu.is-open { display: block; }
 
+.nav-utility-phone-short { display: none; }
 @media (max-width: 860px) {
   .nav-utility-links { display: none; }
-  .nav-hamburger { display: flex; }
-  .nav-utility-phone { display: none; }
+  /* mobile: hamburger left, call + book grouped on the right */
+  .nav-utility-inner { gap: 10px; }
+  .nav-hamburger { display: flex; order: -1; }
+  .nav-utility-phone { margin-left: auto; }
+  /* /book/ already shows a tel: "Call Us" CTA here, so don't show two call buttons */
+  .nav-utility-inner:has(.nav-utility-cta[href^="tel:"]) .nav-utility-phone { display: none; }
   .nav-brand-row-inner {
     background:
       linear-gradient(color-mix(in srgb, var(--color-accent-100) 78%, transparent), color-mix(in srgb, var(--color-accent-100) 78%, transparent)),
@@ -287,6 +292,11 @@ a.tag-outline:hover { background: var(--color-neon-deep); }
 }
 @media (min-width: 861px) {
   .mobile-menu { display: none !important; }
+}
+@media (max-width: 349px) {
+  /* too narrow for the full number beside Book Now: show "Call" (link keeps its aria-label) */
+  .nav-utility-phone-number { display: none; }
+  .nav-utility-phone-short { display: inline; }
 }
 @media (max-width: 560px) {
   .nav-brand-word { font-size: 25px; }
