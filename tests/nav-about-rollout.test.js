@@ -25,7 +25,7 @@ const topLevelHtml = fs.readdirSync(SITE_DIR)
 const files = topLevelHtml.concat(["book/index.html"]);
 
 assert.ok(files.includes("about.html"), "about.html must exist in the target set");
-assert.strictEqual(files.length, 61, `expected exactly 61 target files, found ${files.length}: ${files.join(", ")}`);
+assert.strictEqual(files.length, 62, `expected exactly 62 target files, found ${files.length}: ${files.join(", ")}`);
 
 let checked = 0;
 
@@ -62,7 +62,7 @@ for (const rel of files) {
   }
 }
 
-assert.strictEqual(checked, 61, `expected to check 61 files, checked ${checked}`);
+assert.strictEqual(checked, 62, `expected to check 62 files, checked ${checked}`);
 
 // --- Homepage #why-us section must remain completely intact ---------------
 
