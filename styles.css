@@ -628,6 +628,7 @@ a.tag-outline:hover { background: var(--color-neon-deep); }
 .sticky-cta-bar .btn-secondary { border-color: var(--color-neutral-100); color: var(--color-neutral-100); }
 @media (max-width: 860px) {
   .sticky-cta-bar { display: flex; }
+  .hero-dup-cta { display: none !important; } /* same Call/Text buttons are in the sticky bar */
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 }
 
