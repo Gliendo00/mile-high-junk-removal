@@ -11,6 +11,7 @@ const assert = require("assert");
 const ROOT = path.join(__dirname, "..");
 const lib = require("../scripts/indexnow.js");
 const { findPreviousProductionSha } = require("../scripts/indexnow-previous-deploy.js");
+const { productionDeployState, waitForProductionDeploy } = require("../scripts/indexnow-wait-deploy.js");
 
 let failures = 0;
 const queue = [];
@@ -369,17 +370,65 @@ test("previous deploy: commit with no deployment record, or no earlier one -> nu
   assert.strictEqual(await findPreviousProductionSha("o/r", "s1", { token: "t", fetchImpl: only }), null);
 });
 
+// ---------------------------------------------------------------- wait for production deploy
+
+function deployFetch(deployments, statuses) {
+  return fakeFetch((url) => {
+    const u = new URL(url);
+    let m;
+    if ((m = u.pathname.match(/deployments\/(\d+)\/statuses$/))) return { body: JSON.stringify(statuses[m[1]] || []) };
+    assert.strictEqual(u.searchParams.get("environment"), "Production");
+    return { body: JSON.stringify(deployments.filter((d) => d.sha === u.searchParams.get("sha"))) };
+  });
+}
+
+test("wait: success, failure, superseded-after-success and pending states", async () => {
+  const deps = [
+    { id: 1, sha: "ok" },
+    { id: 2, sha: "bad" },
+    { id: 3, sha: "superseded" },
+    { id: 4, sha: "building" },
+  ];
+  const statuses = {
+    1: [{ state: "success" }, { state: "pending" }],
+    2: [{ state: "failure" }, { state: "pending" }],
+    3: [{ state: "inactive" }, { state: "success" }],
+    4: [{ state: "in_progress" }],
+  };
+  const f = deployFetch(deps, statuses);
+  const st = (sha) => productionDeployState("o/r", sha, { token: "t", fetchImpl: f });
+  assert.strictEqual(await st("ok"), "success");
+  assert.strictEqual(await st("bad"), "failed");
+  assert.strictEqual(await st("superseded"), "success");
+  assert.strictEqual(await st("building"), "pending");
+  assert.strictEqual(await st("no-deploy-yet"), "pending");
+});
+
+test("wait: polls until success, and times out if it never finishes", async () => {
+  let calls = 0;
+  const f = fakeFetch((url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith("/statuses")) return { body: JSON.stringify(++calls >= 3 ? [{ state: "success" }] : [{ state: "pending" }]) };
+    return { body: JSON.stringify([{ id: 9, sha: "x" }]) };
+  });
+  const sleeps = [];
+  const sleep = async (ms) => sleeps.push(ms);
+  assert.strictEqual(await waitForProductionDeploy("o/r", "x", { token: "t", fetchImpl: f, intervalMs: 10, timeoutMs: 1000, sleep }), "success");
+  assert.strictEqual(sleeps.length, 2);
+  const never = fakeFetch(() => ({ body: "[]" }));
+  assert.strictEqual(await waitForProductionDeploy("o/r", "x", { token: "t", fetchImpl: never, intervalMs: 5, timeoutMs: 20, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) }), "timeout");
+});
+
 // ---------------------------------------------------------------- workflow guards
 
 test("workflow only runs automatically on successful Production deployments", () => {
   const yml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "indexnow.yml"), "utf8");
-  assert.ok(/repository_dispatch:\s*\n\s*types: \[vercel\.deployment\.success\]/.test(yml));
-  assert.ok(!/^\s*(push|pull_request|schedule|deployment_status):/m.test(yml), "no push/PR/schedule/deployment_status triggers (double submissions)");
-  assert.ok(yml.includes("github.event.action == 'vercel.deployment.success'"));
-  assert.ok(yml.includes("github.event.client_payload.environment == 'production'"));
-  assert.ok(yml.includes("github.event.client_payload.project.name == 'mile-high-junk-removal'"));
-  assert.ok(yml.includes("^[0-9a-f]{40}$"), "deployed SHA is validated");
-  assert.ok(yml.includes("git merge-base --is-ancestor"), "commit must be on main");
+  assert.ok(/^\s*push:\s*\n\s*branches: \[main\]\s*$/m.test(yml), "push trigger limited to main");
+  assert.ok(!/^\s*(pull_request|pull_request_target|schedule|deployment_status|repository_dispatch):/m.test(yml), "only one automatic trigger (no double submissions)");
+  assert.ok(yml.includes("if: github.event_name == 'push' && github.ref == 'refs/heads/main'"));
+  assert.ok(yml.includes('node scripts/indexnow-wait-deploy.js "${{ github.repository }}" "$SHA" 600'), "waits for the Production deploy of this commit");
+  assert.ok(/if \[ "\$STATE" = "success" \]; then\s*\n\s*echo "ok=true"/.test(yml), "continues only on success");
+  assert.ok(/name: Submit changed URLs\s*\n\s*if: steps\.guard\.outputs\.ok == 'true'/.test(yml), "submit step gated on the wait result");
   assert.ok(yml.includes("vars.INDEXNOW_SUBMIT == 'true'"), "live sending gated by repo variable");
   assert.ok((yml.match(/continue-on-error: true/g) || []).length >= 2);
   assert.ok(/permissions:\s*\n\s*contents: read\s*\n\s*deployments: read/.test(yml), "read-only token");

@@ -3,14 +3,16 @@ name: IndexNow
 # Tells IndexNow (Bing, Yandex, Seznam, Naver, ...) about pages that changed in
 # a production deployment. See docs/indexnow.md and scripts/indexnow.js.
 #
-# Automatic path: Vercel sends a repository_dispatch event
-# "vercel.deployment.success" to this repo when a deployment finishes
-# (https://vercel.com/docs/git/vercel-for-github). This job runs only when the
-# event's environment is "production", the project is mile-high-junk-removal,
-# and the deployed commit is on main. Preview deployments never match.
-# (deployment_status was tried first, on 2026-12-02: Vercel's deployment
-# statuses did not start any workflow run, so it is not used. Listening to
-# both would also submit every URL twice.)
+# Automatic path: every push to main (which Vercel deploys to Production)
+# starts this job. It then waits, via the GitHub Deployments API that Vercel's
+# GitHub integration writes to, until Vercel's Production deployment of that
+# exact commit has succeeded. If that deployment fails, or does not finish in
+# 10 minutes, nothing is submitted. Branch pushes (Vercel Preview deployments)
+# never start the job.
+# Why not a Vercel event: on 2026-12-02 neither Vercel's deployment_status
+# events nor its repository_dispatch "vercel.deployment.success" event started
+# any workflow run in this repo, while the deployment records themselves were
+# written correctly. Only one trigger is used so a URL is never sent twice.
 #
 # Live sending is OFF until the repository variable INDEXNOW_SUBMIT is set to
 # "true" (Settings > Secrets and variables > Actions > Variables). Until then
@@ -21,8 +23,8 @@ name: IndexNow
 # continue-on-error and the script exits 0 on IndexNow API errors.
 
 on:
-  repository_dispatch:
-    types: [vercel.deployment.success]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       urls_file:
@@ -44,14 +46,12 @@ concurrency:
 
 jobs:
   after-production-deploy:
-    if: >-
-      github.event_name == 'repository_dispatch' &&
-      github.event.action == 'vercel.deployment.success' &&
-      github.event.client_payload.environment == 'production' &&
-      github.event.client_payload.project.name == 'mile-high-junk-removal'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     continue-on-error: true
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,21 +61,17 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Confirm the deployed commit is on main
+      - name: Wait for Vercel's Production deployment of this commit
         id: guard
         env:
-          SHA: ${{ github.event.client_payload.git.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::notice::No valid commit SHA in the Vercel event; skipping IndexNow."
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git fetch --no-tags origin main
-          if git merge-base --is-ancestor "$SHA" origin/main; then
+          STATE=$(node scripts/indexnow-wait-deploy.js "${{ github.repository }}" "$SHA" 600) || STATE="error"
+          echo "Production deployment of $SHA: $STATE"
+          if [ "$STATE" = "success" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Deployed commit $SHA is not on main; skipping IndexNow."
+            echo "::notice::Production deployment of $SHA is '$STATE'; nothing submitted."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -84,7 +80,6 @@ jobs:
         if: steps.guard.outputs.ok == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.client_payload.git.sha }}
         run: |
           PREV=$(node scripts/indexnow-previous-deploy.js "${{ github.repository }}" "$SHA") || PREV=""
           echo "Previous production commit: ${PREV:-none}"
@@ -94,7 +89,7 @@ jobs:
         if: steps.guard.outputs.ok == 'true' && steps.prev.outputs.sha != ''
         env:
           FROM: ${{ steps.prev.outputs.sha }}
-          TO: ${{ github.event.client_payload.git.sha }}
+          TO: ${{ github.sha }}
           SUBMIT_FLAG: ${{ vars.INDEXNOW_SUBMIT == 'true' && '--submit' || '' }}
         run: |
           node scripts/indexnow.js --from="$FROM" --to="$TO" --verify-key --log=indexnow-log.json $SUBMIT_FLAG | tee indexnow-output.txt
@@ -103,7 +98,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('indexnow-log.json') != ''
         with:
-          name: indexnow-log-${{ github.event.client_payload.git.sha }}
+          name: indexnow-log-${{ github.sha }}
           path: indexnow-log.json
           retention-days: 90
 
