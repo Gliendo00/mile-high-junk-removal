@@ -1,0 +1,123 @@
+name: IndexNow
+
+# Tells IndexNow (Bing, Yandex, Seznam, Naver, ...) about pages that changed in
+# a production deployment. See docs/indexnow.md and scripts/indexnow.js.
+#
+# Automatic path: Vercel's GitHub integration posts a deployment status for
+# every deployment. This job runs only when that status is "success" AND the
+# environment is exactly "Production" AND the commit is on main. Preview
+# deployments never match.
+#
+# Live sending is OFF until the repository variable INDEXNOW_SUBMIT is set to
+# "true" (Settings > Secrets and variables > Actions > Variables). Until then
+# every automatic run is a dry run that only logs what it would send.
+#
+# This workflow runs after the deployment has already finished, so nothing in
+# it can fail or roll back a website deployment. The job is also marked
+# continue-on-error and the script exits 0 on IndexNow API errors.
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      urls_file:
+        description: "File with the URLs to submit (one per line)"
+        default: "scripts/indexnow-initial-urls.txt"
+        type: string
+      submit:
+        description: "Actually send to IndexNow (leave off for a dry run)"
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  after-production-deploy:
+    if: >-
+      github.event_name == 'deployment_status' &&
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Confirm the deployed commit is on main
+        id: guard
+        env:
+          SHA: ${{ github.event.deployment.sha }}
+        run: |
+          git fetch --no-tags origin main
+          if git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Deployed commit $SHA is not on main; skipping IndexNow."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Find the previous successful production deployment
+        id: prev
+        if: steps.guard.outputs.ok == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          PREV=$(node scripts/indexnow-previous-deploy.js "${{ github.repository }}" "${{ github.event.deployment.id }}") || PREV=""
+          echo "Previous production commit: ${PREV:-none}"
+          echo "sha=$PREV" >> "$GITHUB_OUTPUT"
+
+      - name: Submit changed URLs
+        if: steps.guard.outputs.ok == 'true' && steps.prev.outputs.sha != ''
+        env:
+          FROM: ${{ steps.prev.outputs.sha }}
+          TO: ${{ github.event.deployment.sha }}
+          SUBMIT_FLAG: ${{ vars.INDEXNOW_SUBMIT == 'true' && '--submit' || '' }}
+        run: |
+          node scripts/indexnow.js --from="$FROM" --to="$TO" --verify-key --log=indexnow-log.json $SUBMIT_FLAG | tee indexnow-output.txt
+          { echo '### IndexNow'; echo '```'; cat indexnow-output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('indexnow-log.json') != ''
+        with:
+          name: indexnow-log-${{ github.event.deployment.sha }}
+          path: indexnow-log.json
+          retention-days: 90
+
+  manual:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Submit URL list
+        env:
+          URLS_FILE: ${{ inputs.urls_file }}
+          SUBMIT_FLAG: ${{ inputs.submit && '--submit' || '' }}
+        run: |
+          node scripts/indexnow.js --urls-file="$URLS_FILE" --verify-key --log=indexnow-log.json $SUBMIT_FLAG | tee indexnow-output.txt
+          { echo '### IndexNow (manual)'; echo '```'; cat indexnow-output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('indexnow-log.json') != ''
+        with:
+          name: indexnow-log-manual-${{ github.run_id }}
+          path: indexnow-log.json
+          retention-days: 90

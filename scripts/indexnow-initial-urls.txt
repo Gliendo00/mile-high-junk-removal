@@ -1,0 +1,37 @@
+# IndexNow one-time initial submission (prepared 2026-12-02, origin/main@5c56e9d).
+# Reviewed list. Send it once with the "IndexNow" workflow's manual run
+# (submit = on), or locally: node scripts/indexnow.js --urls-file=scripts/indexnow-initial-urls.txt --verify-key --submit
+#
+# Contents:
+#  - 9 pages added to the sitemap since 2026-11-01 (Golden, Wheat Ridge, Brighton,
+#    Commerce City, garage cleanouts, hot tub removal, 3 new blog posts)
+#  - 18 pages with targeted content edits since 2026-11-22 (service-page SEO
+#    retargets, homepage/pricing/contact/about/book updates, blog edits)
+# Pages touched only by sitewide sweeps (footer, sticky bar, schema hasMap) are left out.
+https://www.milehighjunkremoval.net/
+https://www.milehighjunkremoval.net/about.html
+https://www.milehighjunkremoval.net/appliance-disposal.html
+https://www.milehighjunkremoval.net/blog-3-ways-to-get-rid-of-junk.html
+https://www.milehighjunkremoval.net/blog-appliance-recycling-guide.html
+https://www.milehighjunkremoval.net/blog-bulky-item-pickup-denver-metro.html
+https://www.milehighjunkremoval.net/blog-hoarder-cleanout-guide.html
+https://www.milehighjunkremoval.net/blog-how-our-pricing-works.html
+https://www.milehighjunkremoval.net/blog-junk-removal-cost-guide.html
+https://www.milehighjunkremoval.net/blog-mattress-disposal-denver.html
+https://www.milehighjunkremoval.net/blog.html
+https://www.milehighjunkremoval.net/book/
+https://www.milehighjunkremoval.net/brighton-junk-removal.html
+https://www.milehighjunkremoval.net/commerce-city-junk-removal.html
+https://www.milehighjunkremoval.net/contact.html
+https://www.milehighjunkremoval.net/contractor-remodeler-junk-removal.html
+https://www.milehighjunkremoval.net/denver-junk-removal.html
+https://www.milehighjunkremoval.net/electronics-recycling.html
+https://www.milehighjunkremoval.net/estate-cleanouts.html
+https://www.milehighjunkremoval.net/furniture-removal.html
+https://www.milehighjunkremoval.net/garage-cleanouts.html
+https://www.milehighjunkremoval.net/golden-junk-removal.html
+https://www.milehighjunkremoval.net/home-cleanouts.html
+https://www.milehighjunkremoval.net/hot-tub-removal.html
+https://www.milehighjunkremoval.net/office-junk-removal.html
+https://www.milehighjunkremoval.net/pricing.html
+https://www.milehighjunkremoval.net/wheat-ridge-junk-removal.html

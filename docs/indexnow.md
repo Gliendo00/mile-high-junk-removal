@@ -1,0 +1,65 @@
+# IndexNow
+
+IndexNow tells Bing (and Yandex, Seznam, Naver, Yep, ...) right away which
+pages changed, instead of waiting for a crawl. Spec:
+https://www.indexnow.org/documentation
+
+## Pieces
+
+| File | What it does |
+|---|---|
+| `8081c1050321424eb5f0817f796e9385.txt` | Key file. Served at `https://www.milehighjunkremoval.net/8081c1050321424eb5f0817f796e9385.txt`. Contents are only the key. Do not edit, rename or delete it. |
+| `scripts/indexnow.js` | Picks URLs and sends them to `https://api.indexnow.org/indexnow`. Dry run unless `--submit`. |
+| `scripts/indexnow-previous-deploy.js` | Finds the commit of the previous successful Vercel Production deployment (GitHub Deployments API). |
+| `.github/workflows/indexnow.yml` | Runs after Vercel reports a successful **Production** deployment. Also has a manual run for one-off lists. |
+| `scripts/indexnow-initial-urls.txt` | The reviewed one-time initial list (27 URLs). |
+| `tests/indexnow.test.js` | Tests (no network). |
+
+## Which URLs get sent after a deployment
+
+The workflow compares the commit that just went live with the commit of the
+previous successful Production deployment. A URL is sent only if it is
+`https://www.milehighjunkremoval.net/...` and one of these is true:
+
+- it was added to or removed from `sitemap.xml`
+- its page file was added, or deleted (old URL is sent so engines see the 404/redirect)
+- its page content changed: the title, meta description, meta robots, canonical,
+  JSON-LD, or the text, links and image alt text inside `<main>`
+
+Ignored: CSS/JS/images, layout and class changes, the shared header/nav/footer,
+`admin/`, `api/`, `invoice/`, `agent/`, `404.html`, and any page not in the
+sitemap. A redeploy of the same commit, or a commit that only touches those
+files (for example the daily Website Agent history commit), sends nothing.
+
+The URL used is the page's canonical tag (`index.html` -> `/`, `book/index.html` -> `/book/`).
+
+## Safety switches
+
+- Preview deployments never match (`environment == 'Production'`, status
+  `success`, commit must be on `main`).
+- **Live sending is off until the repository variable `INDEXNOW_SUBMIT` is set
+  to `true`** (GitHub > Settings > Secrets and variables > Actions > Variables).
+  Until then every run is a dry run that logs what it would send.
+- The script checks that the live key file returns the key before sending.
+- The job runs after Vercel has finished, is `continue-on-error`, and the script
+  exits 0 on IndexNow errors, so it can never fail or undo a site deployment.
+- Responses (status, meaning, body, Retry-After) are printed in the job log and
+  job summary and saved as an `indexnow-log-*` artifact for 90 days.
+
+To turn it off: delete the `INDEXNOW_SUBMIT` variable (back to dry runs), or
+disable the "IndexNow" workflow in the Actions tab.
+
+## One-time initial submission
+
+After the key file is live in production:
+
+1. Actions > IndexNow > Run workflow, leave **submit** off. Check the dry-run
+   output lists the 27 URLs and says the key file matches.
+2. Run it again with **submit** on. Expect HTTP 200 or 202.
+
+Local equivalent: `node scripts/indexnow.js --urls-file=scripts/indexnow-initial-urls.txt --verify-key` (add `--submit` to send).
+
+## Response codes
+
+200 OK, 202 accepted (key check pending), 400 bad format, 403 key not valid,
+422 URL not on this host, 429 too many requests (wait at least 10 minutes).
