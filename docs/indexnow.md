@@ -11,7 +11,7 @@ https://www.indexnow.org/documentation
 | `8081c1050321424eb5f0817f796e9385.txt` | Key file. Served at `https://www.milehighjunkremoval.net/8081c1050321424eb5f0817f796e9385.txt`. Contents are only the key. Do not edit, rename or delete it. |
 | `scripts/indexnow.js` | Picks URLs and sends them to `https://api.indexnow.org/indexnow`. Dry run unless `--submit`. |
 | `scripts/indexnow-previous-deploy.js` | Finds the commit of the previous successful Vercel Production deployment (GitHub Deployments API). |
-| `.github/workflows/indexnow.yml` | Runs after Vercel reports a successful **Production** deployment. Also has a manual run for one-off lists. |
+| `.github/workflows/indexnow.yml` | Runs when Vercel sends its `vercel.deployment.success` event (repository_dispatch) for a **production** deployment. Also has a manual run for one-off lists. |
 | `scripts/indexnow-initial-urls.txt` | The reviewed one-time initial list (27 URLs). |
 | `tests/indexnow.test.js` | Tests (no network). |
 
@@ -35,8 +35,10 @@ The URL used is the page's canonical tag (`index.html` -> `/`, `book/index.html`
 
 ## Safety switches
 
-- Preview deployments never match (`environment == 'Production'`, status
-  `success`, commit must be on `main`).
+- Preview deployments never match (event `vercel.deployment.success`,
+  `environment == 'production'`, project `mile-high-junk-removal`, commit must
+  be on `main`). Vercel's GitHub `deployment_status` events did not start
+  workflows here (checked 2026-12-02), so they are not used.
 - **Live sending is off until the repository variable `INDEXNOW_SUBMIT` is set
   to `true`** (GitHub > Settings > Secrets and variables > Actions > Variables).
   Until then every run is a dry run that logs what it would send.

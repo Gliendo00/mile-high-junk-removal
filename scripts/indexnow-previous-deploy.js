@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Prints the commit SHA of the last successful Vercel Production deployment
-// that came before the given deployment, using the GitHub Deployments API
-// (Vercel's GitHub integration records every deployment there).
+// that came before the deployment of the given commit, using the GitHub
+// Deployments API (Vercel's GitHub integration records every deployment there).
+// A redeploy of the same commit finds that commit, so nothing is resubmitted.
 //
-// Usage: node scripts/indexnow-previous-deploy.js <repo owner/name> <current deployment id>
+// Usage: node scripts/indexnow-previous-deploy.js <repo owner/name> <deployed commit sha>
 // Env:   GITHUB_TOKEN (needs deployments: read)
 //
 // Prints nothing (and exits 0) if no earlier successful deployment is found,
@@ -25,12 +26,16 @@ async function gh(pathname, token, fetchImpl) {
   return res.json();
 }
 
-async function findPreviousProductionSha(repo, currentId, { token, fetchImpl = fetch, environment = "Production" } = {}) {
-  const current = await gh(`/repos/${repo}/deployments/${currentId}`, token, fetchImpl);
+async function findPreviousProductionSha(repo, sha, { token, fetchImpl = fetch, environment = "Production" } = {}) {
+  const env = encodeURIComponent(environment);
+  // The GitHub deployment record for this commit (newest one if redeployed).
+  const mine = await gh(`/repos/${repo}/deployments?environment=${env}&sha=${sha}&per_page=1`, token, fetchImpl);
+  if (!mine.length) return null;
+  const current = mine[0];
   const currentTime = Date.parse(current.created_at);
   for (let page = 1; page <= 5; page++) {
     const list = await gh(
-      `/repos/${repo}/deployments?environment=${encodeURIComponent(environment)}&per_page=50&page=${page}`,
+      `/repos/${repo}/deployments?environment=${env}&per_page=50&page=${page}`,
       token,
       fetchImpl
     );
@@ -47,12 +52,12 @@ async function findPreviousProductionSha(repo, currentId, { token, fetchImpl = f
 module.exports = { findPreviousProductionSha };
 
 if (require.main === module) {
-  const [repo, id] = process.argv.slice(2);
-  if (!repo || !id || !process.env.GITHUB_TOKEN) {
-    console.error("usage: GITHUB_TOKEN=... node scripts/indexnow-previous-deploy.js <owner/repo> <deployment id>");
+  const [repo, sha] = process.argv.slice(2);
+  if (!repo || !/^[0-9a-f]{40}$/.test(sha || "") || !process.env.GITHUB_TOKEN) {
+    console.error("usage: GITHUB_TOKEN=... node scripts/indexnow-previous-deploy.js <owner/repo> <40-char commit sha>");
     process.exit(2);
   }
-  findPreviousProductionSha(repo, id, { token: process.env.GITHUB_TOKEN })
+  findPreviousProductionSha(repo, sha, { token: process.env.GITHUB_TOKEN })
     .then((sha) => {
       if (sha) process.stdout.write(sha);
     })

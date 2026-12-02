@@ -339,30 +339,46 @@ test("previous deploy: skips newer, same and failed deployments", async () => {
     const u = new URL(url);
     let m;
     if ((m = u.pathname.match(/deployments\/(\d+)\/statuses$/))) return { body: JSON.stringify(statuses[m[1]] || []) };
-    if ((m = u.pathname.match(/deployments\/(\d+)$/))) return { body: JSON.stringify(deployments.find((d) => d.id === +m[1])) };
     assert.strictEqual(u.searchParams.get("environment"), "Production");
+    if (u.searchParams.get("sha")) return { body: JSON.stringify(deployments.filter((d) => d.sha === u.searchParams.get("sha"))) };
     return { body: JSON.stringify(u.searchParams.get("page") === "1" ? deployments : []) };
   });
-  assert.strictEqual(await findPreviousProductionSha("o/r", 4, { token: "t", fetchImpl: f }), "s2");
+  assert.strictEqual(await findPreviousProductionSha("o/r", "s4", { token: "t", fetchImpl: f }), "s2");
 });
 
-test("previous deploy: none found -> null", async () => {
-  const f = fakeFetch((url) =>
-    url.match(/deployments\/\d+$/)
-      ? { body: JSON.stringify({ id: 1, sha: "s1", created_at: "2026-12-02T07:00:00Z" }) }
-      : { body: "[]" }
+test("previous deploy: redeploy of the same commit returns that commit (empty diff)", async () => {
+  const deployments = [
+    { id: 2, sha: "s1", created_at: "2026-12-02T08:00:00Z" },
+    { id: 1, sha: "s1", created_at: "2026-12-02T07:00:00Z" },
+  ];
+  const f = fakeFetch((url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith("/statuses")) return { body: JSON.stringify([{ state: "success" }]) };
+    if (u.searchParams.get("sha")) return { body: JSON.stringify(deployments.filter((d) => d.sha === u.searchParams.get("sha"))) };
+    return { body: JSON.stringify(u.searchParams.get("page") === "1" ? deployments : []) };
+  });
+  assert.strictEqual(await findPreviousProductionSha("o/r", "s1", { token: "t", fetchImpl: f }), "s1");
+});
+
+test("previous deploy: commit with no deployment record, or no earlier one -> null", async () => {
+  const none = fakeFetch(() => ({ body: "[]" }));
+  assert.strictEqual(await findPreviousProductionSha("o/r", "s9", { token: "t", fetchImpl: none }), null);
+  const only = fakeFetch((url) =>
+    url.includes("/statuses") ? { body: "[]" } : { body: JSON.stringify([{ id: 1, sha: "s1", created_at: "2026-12-02T07:00:00Z" }]) }
   );
-  assert.strictEqual(await findPreviousProductionSha("o/r", 1, { token: "t", fetchImpl: f }), null);
+  assert.strictEqual(await findPreviousProductionSha("o/r", "s1", { token: "t", fetchImpl: only }), null);
 });
 
 // ---------------------------------------------------------------- workflow guards
 
 test("workflow only runs automatically on successful Production deployments", () => {
   const yml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "indexnow.yml"), "utf8");
-  assert.ok(/^\s*deployment_status:/m.test(yml));
-  assert.ok(!/^\s*(push|pull_request|schedule):/m.test(yml), "no push/PR/schedule triggers");
-  assert.ok(yml.includes("github.event.deployment_status.state == 'success'"));
-  assert.ok(yml.includes("github.event.deployment.environment == 'Production'"));
+  assert.ok(/repository_dispatch:\s*\n\s*types: \[vercel\.deployment\.success\]/.test(yml));
+  assert.ok(!/^\s*(push|pull_request|schedule|deployment_status):/m.test(yml), "no push/PR/schedule/deployment_status triggers (double submissions)");
+  assert.ok(yml.includes("github.event.action == 'vercel.deployment.success'"));
+  assert.ok(yml.includes("github.event.client_payload.environment == 'production'"));
+  assert.ok(yml.includes("github.event.client_payload.project.name == 'mile-high-junk-removal'"));
+  assert.ok(yml.includes("^[0-9a-f]{40}$"), "deployed SHA is validated");
   assert.ok(yml.includes("git merge-base --is-ancestor"), "commit must be on main");
   assert.ok(yml.includes("vars.INDEXNOW_SUBMIT == 'true'"), "live sending gated by repo variable");
   assert.ok((yml.match(/continue-on-error: true/g) || []).length >= 2);
