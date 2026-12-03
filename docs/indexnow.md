@@ -21,8 +21,10 @@ https://www.indexnow.org/documentation
 
 The workflow compares the commit that just went live with the newest commit
 that IndexNow has fully reported (see "Nothing is skipped for good" below).
-Before the first live run has marked a commit, it uses the previous successful
-Production deployment instead. A URL is sent only if it is
+Before the first live run has marked a commit, it compares from
+`5c56e9d`, the commit the initial 27-URL list was built from (`BOOTSTRAP_SHA`
+in `scripts/indexnow-baseline.js`). That starting point never moves on its
+own, so nothing pushed after the initial list is missed. A URL is sent only if it is
 `https://www.milehighjunkremoval.net/...` and one of these is true:
 
 - it was added to or removed from `sitemap.xml`
@@ -49,9 +51,16 @@ these never lose a change, they only delay it to the next run:
 - a run cancelled because a newer push queued behind it
 - pushes made by GitHub Actions itself (the Website Agent's daily commit and
   its Execute pipeline): those never start workflows, so a daily scheduled run
-  (07:40 Denver) picks them up
+  picks them up. It runs at 14:40 UTC: 07:40 Denver time in winter (MST),
+  08:40 in summer (MDT). GitHub cron has no time zones and may start a few
+  minutes late
 
-Runs never overlap (one concurrency group) and a marked commit is never
+Push, scheduled and manual runs never overlap (one shared concurrency
+group). If a run is queued behind a waiting run, GitHub cancels the waiting
+one: harmless for automatic runs (the newer one covers it), but a cancelled
+manual run has to be started again. A scheduled run checks, like a push run,
+that Vercel's Production deployment of the commit it processes succeeded. Runs
+never overlap and a marked commit is never
 compared again, so a URL is not sent twice for the same change. Dry runs never
 mark anything.
 
@@ -82,6 +91,8 @@ After the key file is live in production:
 1. Actions > IndexNow > Run workflow, leave **submit** off. Check the dry-run
    output lists the 27 URLs and says the key file matches.
 2. Run it again with **submit** on. Expect HTTP 200 or 202.
+
+Done 2026-12-03 from main@c391969: 27 URLs, HTTP 202 Accepted.
 
 Local equivalent: `node scripts/indexnow.js --urls-file=scripts/indexnow-initial-urls.txt --verify-key` (add `--submit` to send).
 

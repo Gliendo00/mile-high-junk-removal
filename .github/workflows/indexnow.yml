@@ -21,8 +21,14 @@ name: IndexNow
 # because a newer push queued behind it, or never starts, leaves no mark, so
 # its changes are included in the next run. A daily scheduled run also picks
 # up commits pushed by GitHub Actions itself (the Website Agent), because
-# those pushes do not start workflows. Runs are serialized (concurrency group)
-# and a reported commit is never compared again, so a URL is not sent twice.
+# those pushes do not start workflows. Push, scheduled and manual runs share
+# one concurrency group, so they never run at the same time, and a reported
+# commit is never compared again, so a URL is not sent twice. (GitHub keeps at
+# most one run waiting: if another is queued behind it, the waiting one is
+# cancelled. Harmless for automatic runs, the newer run covers it; a cancelled
+# manual run has to be started again.) Until the first live run marks a
+# commit, runs compare from 5c56e9d, the commit the initial 27-URL submission
+# was built from (BOOTSTRAP_SHA in scripts/indexnow-baseline.js).
 #
 # Live sending is OFF until the repository variable INDEXNOW_SUBMIT is set to
 # "true" (Settings > Secrets and variables > Actions > Variables). Until then
@@ -36,7 +42,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "40 14 * * *" # daily, 07:40 Denver (MST)
+    # GitHub cron is UTC only: 14:40 UTC = 07:40 in Denver during standard
+    # time (Nov-Mar), 08:40 during daylight time (Mar-Nov). GitHub may also
+    # start scheduled runs some minutes late. The exact time does not matter.
+    - cron: "40 14 * * *"
   workflow_dispatch:
     inputs:
       urls_file:
@@ -94,14 +103,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          # Newest commit marked "indexnow" = success, or the fixed starting
+          # commit of the initial submission if none is marked yet. Empty
+          # (lookup failed) means skip: nothing is sent and nothing is marked.
           PREV=$(node scripts/indexnow-baseline.js find "${{ github.repository }}" "$SHA") || PREV=""
           if [ -n "$PREV" ]; then
-            echo "Last commit reported to IndexNow: $PREV"
+            echo "Comparing from: $PREV"
           else
-            # First live runs only: nothing marked yet, so start from the
-            # previous successful production deployment.
-            PREV=$(node scripts/indexnow-previous-deploy.js "${{ github.repository }}" "$SHA") || PREV=""
-            echo "No reported commit yet; previous production commit: ${PREV:-none}"
+            echo "::warning::Could not determine the last reported commit; nothing submitted this run."
           fi
           echo "sha=$PREV" >> "$GITHUB_OUTPUT"
 

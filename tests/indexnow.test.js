@@ -434,6 +434,32 @@ test("baseline: finds the newest marked commit, ignoring other contexts and non-
   assert.strictEqual(await findBaseline("o/r", "c3", { token: "t", fetchImpl: f, history: ["c3", "c2"] }), null);
 });
 
+test("baseline: with nothing marked, stops at the fixed bootstrap commit; without it, returns null", async () => {
+  const lookups = [];
+  const f = fakeFetch((url) => {
+    lookups.push(url.match(/commits\/([^/]+)\/statuses/)[1]);
+    return { body: "[]" };
+  });
+  assert.strictEqual(await findBaseline("o/r", "c3", { token: "t", fetchImpl: f, history: ["c3", "c2", "boot", "old"], bootstrap: "boot" }), "boot");
+  assert.deepStrictEqual(lookups, ["c3", "c2"], "never looks past the bootstrap commit");
+  assert.strictEqual(await findBaseline("o/r", "c3", { token: "t", fetchImpl: f, history: ["c3", "c2"], bootstrap: "boot" }), null);
+});
+
+test("baseline: a mark newer than the bootstrap wins; failed/dry runs (no mark) never move it", async () => {
+  const marked = { c1: [{ context: "indexnow", state: "success" }] };
+  const f = fakeFetch((url) => ({ body: JSON.stringify(marked[url.match(/commits\/([^/]+)\/statuses/)[1]] || []) }));
+  // c3 = failed run, c2 = dry run: neither marked -> still compare from c1.
+  assert.strictEqual(await findBaseline("o/r", "c3", { token: "t", fetchImpl: f, history: ["c3", "c2", "c1", "boot"], bootstrap: "boot" }), "c1");
+});
+
+test("baseline: the real bootstrap commit is a first-parent ancestor of HEAD and is what the initial list was built from", () => {
+  const { BOOTSTRAP_SHA } = require("../scripts/indexnow-baseline.js");
+  const { execFileSync } = require("child_process");
+  const history = execFileSync("git", ["rev-list", "--first-parent", "HEAD"], { cwd: ROOT, encoding: "utf8" }).split("\n");
+  assert.ok(history.includes(BOOTSTRAP_SHA), "BOOTSTRAP_SHA must be on main's first-parent history");
+  assert.ok(fs.readFileSync(path.join(ROOT, "scripts", "indexnow-initial-urls.txt"), "utf8").includes(BOOTSTRAP_SHA.slice(0, 7)));
+});
+
 test("baseline: mark posts a success status with context indexnow", async () => {
   const f = fakeFetch(() => ({ status: 201, body: "{}" }));
   await markReported("o/r", "abc", "IndexNow: submitted, 3 URL(s)", { token: "t", fetchImpl: f });
@@ -475,7 +501,8 @@ test("outcomes: nothing / dry-run / key-mismatch / submitted / failed", async ()
 test("workflow only runs automatically on successful Production deployments", () => {
   const yml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "indexnow.yml"), "utf8");
   assert.ok(/^\s*push:\s*\n\s*branches: \[main\]\s*$/m.test(yml), "push trigger limited to main");
-  assert.ok(/^\s*schedule:\s*\n\s*- cron: /m.test(yml), "daily safety-net run");
+  assert.ok(/^\s*schedule:\s*\n(\s*#.*\n)*\s*- cron: "40 14 \* \* \*"/m.test(yml), "daily safety-net run");
+  assert.ok(/08:40 during daylight time/.test(yml), "Denver DST shift documented");
   assert.ok(!/^\s*(pull_request|pull_request_target|deployment_status|repository_dispatch):/m.test(yml), "no preview/PR/Vercel-event triggers");
   assert.ok(yml.includes("if: (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'"));
   assert.ok(yml.includes('node scripts/indexnow-wait-deploy.js "${{ github.repository }}" "$SHA" 600'), "waits for the Production deploy of this commit");
@@ -485,8 +512,9 @@ test("workflow only runs automatically on successful Production deployments", ()
   assert.ok((yml.match(/continue-on-error: true/g) || []).length >= 2);
   assert.ok(/permissions:\s*\n\s*contents: read\s*\n\s*deployments: read\s*\n\s*statuses: write/.test(yml), "token can only read code/deployments and write commit statuses");
   assert.ok(!/contents: write/.test(yml), "never writes to the repository");
-  // Baseline = last reported commit; fallback = previous deployment.
-  assert.ok(/indexnow-baseline\.js find[\s\S]*?indexnow-previous-deploy\.js/.test(yml), "baseline is the last reported commit, deployment only as fallback");
+  // Baseline = last reported commit, else the fixed bootstrap commit; never a deployment.
+  assert.ok(yml.includes('node scripts/indexnow-baseline.js find "${{ github.repository }}" "$SHA"'));
+  assert.ok(!yml.includes("indexnow-previous-deploy.js"), "baseline never falls back to a moving deployment");
   // Marking happens only in live mode and only for submitted/nothing outcomes.
   const mark = yml.slice(yml.indexOf("name: Mark this commit as reported"));
   assert.ok(/if: steps\.guard\.outputs\.ok == 'true' && steps\.prev\.outputs\.sha != '' && vars\.INDEXNOW_SUBMIT == 'true'/.test(mark));

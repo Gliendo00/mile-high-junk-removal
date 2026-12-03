@@ -11,10 +11,18 @@
 // Actions itself, like the Website Agent's, do not start workflows), its
 // changes are still in the next comparison.
 //
+// Starting point: BOOTSTRAP_SHA is the commit the one-time initial submission
+// (scripts/indexnow-initial-urls.txt, sent 2026-12-03, HTTP 202) was built
+// from. Until the first live run marks a commit, runs compare from it. It
+// never moves on its own, so a failed first run, or page changes pushed while
+// sending was still in dry-run mode, are not lost.
+//
 // Usage:
 //   node scripts/indexnow-baseline.js find <owner/repo> <sha>
 //     Prints the newest marked commit among <sha> and its first-parent
-//     ancestors (up to 200), or nothing if none is marked.
+//     ancestors, stopping at BOOTSTRAP_SHA (printed if nothing newer is
+//     marked). Prints nothing if BOOTSTRAP_SHA is not in that history, so
+//     the caller skips instead of guessing.
 //   node scripts/indexnow-baseline.js mark <owner/repo> <sha> <description>
 //     Marks <sha>.
 // Env: GITHUB_TOKEN (statuses: write for mark, read for find)
@@ -25,7 +33,8 @@ const { execFileSync } = require("child_process");
 
 const API = "https://api.github.com";
 const CONTEXT = "indexnow";
-const MAX_COMMITS = 200;
+const MAX_COMMITS = 2000;
+const BOOTSTRAP_SHA = "5c56e9daff52a29d2f5ebfb81d10208923cbf4c9";
 
 async function gh(method, pathname, token, fetchImpl, body) {
   const res = await fetchImpl(`${API}${pathname}`, {
@@ -53,8 +62,9 @@ async function isMarked(repo, sha, { token, fetchImpl }) {
   return statuses.some((s) => s.context === CONTEXT && s.state === "success");
 }
 
-async function findBaseline(repo, sha, { token, fetchImpl = fetch, history } = {}) {
+async function findBaseline(repo, sha, { token, fetchImpl = fetch, history, bootstrap = BOOTSTRAP_SHA } = {}) {
   for (const c of history || firstParentHistory(sha)) {
+    if (c === bootstrap) return bootstrap; // nothing newer is marked
     if (await isMarked(repo, c, { token, fetchImpl })) return c;
   }
   return null;
@@ -68,7 +78,7 @@ async function markReported(repo, sha, description, { token, fetchImpl = fetch }
   });
 }
 
-module.exports = { CONTEXT, findBaseline, markReported, isMarked };
+module.exports = { CONTEXT, BOOTSTRAP_SHA, findBaseline, markReported, isMarked };
 
 if (require.main === module) {
   const [cmd, repo, sha, description] = process.argv.slice(2);
