@@ -328,14 +328,18 @@ async function main(argv, { fetchImpl = fetch, cwd = process.cwd() } = {}) {
   console.log(`IndexNow: ${urls.length} URL(s) selected (${log.mode}${log.mode === "diff" ? ` ${args.from.slice(0, 7)}..${args.to.slice(0, 7)}` : ""})`);
   for (const u of urls) console.log(`  ${u.url}  (${u.reason}${u.file ? `: ${u.file}` : ""})`);
 
-  const finish = (code) => {
+  // log.outcome tells the workflow whether this commit is now fully reported:
+  //   nothing | submitted  -> yes (the workflow may mark the commit as done)
+  //   dry-run | key-mismatch | failed -> no (the next run includes these URLs again)
+  const finish = (code, outcome) => {
+    log.outcome = outcome;
     if (args.log) fs.writeFileSync(path.resolve(cwd, args.log), JSON.stringify(log, null, 2));
     return code;
   };
 
   if (urls.length === 0) {
     console.log("IndexNow: nothing to submit.");
-    return finish(0);
+    return finish(0, "nothing");
   }
 
   if (args["verify-key"]) {
@@ -343,7 +347,7 @@ async function main(argv, { fetchImpl = fetch, cwd = process.cwd() } = {}) {
     console.log(`IndexNow: live key file ${CONFIG.keyLocation} -> HTTP ${log.key.status}, ${log.key.ok ? "matches" : "DOES NOT match"}`);
     if (!log.key.ok) {
       notice("warning", "IndexNow key file is not live or does not match; submission skipped.");
-      return finish(0);
+      return finish(0, "key-mismatch");
     }
   }
 
@@ -352,7 +356,7 @@ async function main(argv, { fetchImpl = fetch, cwd = process.cwd() } = {}) {
     console.log("IndexNow: DRY RUN, nothing sent. Request that would be sent:");
     console.log(`  POST ${CONFIG.endpoint}`);
     console.log(JSON.stringify(buildPayload(urlList), null, 2).replace(/^/gm, "  "));
-    return finish(0);
+    return finish(0, "dry-run");
   }
 
   log.requests = await submit(urlList, fetchImpl);
@@ -361,7 +365,7 @@ async function main(argv, { fetchImpl = fetch, cwd = process.cwd() } = {}) {
     console.log(line);
     if (!r.ok) notice("warning", line);
   }
-  return finish(0);
+  return finish(0, log.requests.every((r) => r.ok) ? "submitted" : "failed");
 }
 
 module.exports = {

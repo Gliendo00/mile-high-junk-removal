@@ -12,14 +12,17 @@ https://www.indexnow.org/documentation
 | `scripts/indexnow.js` | Picks URLs and sends them to `https://api.indexnow.org/indexnow`. Dry run unless `--submit`. |
 | `scripts/indexnow-previous-deploy.js` | Finds the commit of the previous successful Vercel Production deployment (GitHub Deployments API). |
 | `.github/workflows/indexnow.yml` | Runs on every push to `main`, waits for Vercel's **Production** deployment of that commit to succeed, then submits. Also has a manual run for one-off lists. |
+| `scripts/indexnow-baseline.js` | Finds / writes the "reported up to here" marker: a GitHub commit status `indexnow` = success on the last commit that was fully reported. |
 | `scripts/indexnow-wait-deploy.js` | Waits (up to 10 minutes) for the Production deployment of a commit, via the GitHub Deployments API. |
 | `scripts/indexnow-initial-urls.txt` | The reviewed one-time initial list (27 URLs). |
 | `tests/indexnow.test.js` | Tests (no network). |
 
 ## Which URLs get sent after a deployment
 
-The workflow compares the commit that just went live with the commit of the
-previous successful Production deployment. A URL is sent only if it is
+The workflow compares the commit that just went live with the newest commit
+that IndexNow has fully reported (see "Nothing is skipped for good" below).
+Before the first live run has marked a commit, it uses the previous successful
+Production deployment instead. A URL is sent only if it is
 `https://www.milehighjunkremoval.net/...` and one of these is true:
 
 - it was added to or removed from `sitemap.xml`
@@ -33,6 +36,24 @@ sitemap. A redeploy of the same commit, or a commit that only touches those
 files (for example the daily Website Agent history commit), sends nothing.
 
 The URL used is the page's canonical tag (`index.html` -> `/`, `book/index.html` -> `/book/`).
+
+## Nothing is skipped for good
+
+After a live run that got HTTP 200/202 from IndexNow, or had nothing to send,
+the workflow marks that commit with the GitHub commit status `indexnow` =
+success. The next run compares from the newest marked commit on `main`. So
+these never lose a change, they only delay it to the next run:
+
+- IndexNow errors (400/403/422/429/5xx, network) or a failed key check
+- a production deploy that failed or took longer than 10 minutes
+- a run cancelled because a newer push queued behind it
+- pushes made by GitHub Actions itself (the Website Agent's daily commit and
+  its Execute pipeline): those never start workflows, so a daily scheduled run
+  (07:40 Denver) picks them up
+
+Runs never overlap (one concurrency group) and a marked commit is never
+compared again, so a URL is not sent twice for the same change. Dry runs never
+mark anything.
 
 ## Safety switches
 

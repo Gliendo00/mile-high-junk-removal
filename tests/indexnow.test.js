@@ -12,6 +12,7 @@ const ROOT = path.join(__dirname, "..");
 const lib = require("../scripts/indexnow.js");
 const { findPreviousProductionSha } = require("../scripts/indexnow-previous-deploy.js");
 const { productionDeployState, waitForProductionDeploy } = require("../scripts/indexnow-wait-deploy.js");
+const { findBaseline, markReported } = require("../scripts/indexnow-baseline.js");
 
 let failures = 0;
 const queue = [];
@@ -419,19 +420,78 @@ test("wait: polls until success, and times out if it never finishes", async () =
   assert.strictEqual(await waitForProductionDeploy("o/r", "x", { token: "t", fetchImpl: never, intervalMs: 5, timeoutMs: 20, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) }), "timeout");
 });
 
+// ---------------------------------------------------------------- reported-commit baseline
+
+test("baseline: finds the newest marked commit, ignoring other contexts and non-success", async () => {
+  const statuses = {
+    c3: [{ context: "vercel", state: "success" }],
+    c2: [{ context: "indexnow", state: "failure" }],
+    c1: [{ context: "indexnow", state: "success" }],
+    c0: [{ context: "indexnow", state: "success" }],
+  };
+  const f = fakeFetch((url) => ({ body: JSON.stringify(statuses[url.match(/commits\/([^/]+)\/statuses/)[1]] || []) }));
+  assert.strictEqual(await findBaseline("o/r", "c3", { token: "t", fetchImpl: f, history: ["c3", "c2", "c1", "c0"] }), "c1");
+  assert.strictEqual(await findBaseline("o/r", "c3", { token: "t", fetchImpl: f, history: ["c3", "c2"] }), null);
+});
+
+test("baseline: mark posts a success status with context indexnow", async () => {
+  const f = fakeFetch(() => ({ status: 201, body: "{}" }));
+  await markReported("o/r", "abc", "IndexNow: submitted, 3 URL(s)", { token: "t", fetchImpl: f });
+  assert.strictEqual(f.calls[0].url, "https://api.github.com/repos/o/r/statuses/abc");
+  assert.strictEqual(f.calls[0].opts.method, "POST");
+  assert.deepStrictEqual(JSON.parse(f.calls[0].opts.body), { state: "success", context: "indexnow", description: "IndexNow: submitted, 3 URL(s)" });
+});
+
+test("missed-change scenario: a failed run leaves no mark, so the next diff still contains its pages", () => {
+  // c0 reported; c1 changes A (its IndexNow call failed -> not marked);
+  // c2 changes C. Next run must diff c0..c2, not c1..c2.
+  const c0 = baseCommit();
+  const c1 = { ...c0, "a.html": page({ canonical: A, main: "<p>A changed</p>" }) };
+  const c2 = { ...c1, "c.html": page({ canonical: C }), "sitemap.xml": sitemap([HOME, A, B, C]) };
+  const r = fakeReader({ c0, c1, c2 });
+  assert.deepStrictEqual(lib.computeChangedUrls(r, "c1", "c2").map((x) => x.url), [C], "diffing from the deployment would lose A");
+  assert.deepStrictEqual(lib.computeChangedUrls(r, "c0", "c2").map((x) => x.url).sort(), [A, C].sort(), "diffing from the last reported commit keeps A");
+});
+
+test("outcomes: nothing / dry-run / key-mismatch / submitted / failed", async () => {
+  const run = async (urls, args, handler) => {
+    const dir = tmpDirWithList(urls);
+    await quietly(() => lib.main(["--urls-file=list.txt", "--log=log.json", ...args], { fetchImpl: fakeFetch(handler), cwd: dir }));
+    return JSON.parse(fs.readFileSync(path.join(dir, "log.json"), "utf8")).outcome;
+  };
+  const live = (url) => (url.includes(".txt") ? { status: 200, body: KEY } : { status: 200 });
+  assert.strictEqual(await run([], ["--submit"], live), "nothing");
+  assert.strictEqual(await run([A], [], live), "dry-run");
+  assert.strictEqual(await run([A], ["--verify-key", "--submit"], () => ({ status: 404 })), "key-mismatch");
+  assert.strictEqual(await run([A], ["--verify-key", "--submit"], live), "submitted");
+  assert.strictEqual(await run([A], ["--verify-key", "--submit"], (u) => (u.includes(".txt") ? { status: 200, body: KEY } : { status: 202 })), "submitted");
+  for (const status of [400, 403, 422, 429, 500]) {
+    assert.strictEqual(await run([A], ["--verify-key", "--submit"], (u) => (u.includes(".txt") ? { status: 200, body: KEY } : { status })), "failed");
+  }
+});
+
 // ---------------------------------------------------------------- workflow guards
 
 test("workflow only runs automatically on successful Production deployments", () => {
   const yml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "indexnow.yml"), "utf8");
   assert.ok(/^\s*push:\s*\n\s*branches: \[main\]\s*$/m.test(yml), "push trigger limited to main");
-  assert.ok(!/^\s*(pull_request|pull_request_target|schedule|deployment_status|repository_dispatch):/m.test(yml), "only one automatic trigger (no double submissions)");
-  assert.ok(yml.includes("if: github.event_name == 'push' && github.ref == 'refs/heads/main'"));
+  assert.ok(/^\s*schedule:\s*\n\s*- cron: /m.test(yml), "daily safety-net run");
+  assert.ok(!/^\s*(pull_request|pull_request_target|deployment_status|repository_dispatch):/m.test(yml), "no preview/PR/Vercel-event triggers");
+  assert.ok(yml.includes("if: (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'"));
   assert.ok(yml.includes('node scripts/indexnow-wait-deploy.js "${{ github.repository }}" "$SHA" 600'), "waits for the Production deploy of this commit");
   assert.ok(/if \[ "\$STATE" = "success" \]; then\s*\n\s*echo "ok=true"/.test(yml), "continues only on success");
   assert.ok(/name: Submit changed URLs\s*\n\s*if: steps\.guard\.outputs\.ok == 'true'/.test(yml), "submit step gated on the wait result");
   assert.ok(yml.includes("vars.INDEXNOW_SUBMIT == 'true'"), "live sending gated by repo variable");
   assert.ok((yml.match(/continue-on-error: true/g) || []).length >= 2);
-  assert.ok(/permissions:\s*\n\s*contents: read\s*\n\s*deployments: read/.test(yml), "read-only token");
+  assert.ok(/permissions:\s*\n\s*contents: read\s*\n\s*deployments: read\s*\n\s*statuses: write/.test(yml), "token can only read code/deployments and write commit statuses");
+  assert.ok(!/contents: write/.test(yml), "never writes to the repository");
+  // Baseline = last reported commit; fallback = previous deployment.
+  assert.ok(/indexnow-baseline\.js find[\s\S]*?indexnow-previous-deploy\.js/.test(yml), "baseline is the last reported commit, deployment only as fallback");
+  // Marking happens only in live mode and only for submitted/nothing outcomes.
+  const mark = yml.slice(yml.indexOf("name: Mark this commit as reported"));
+  assert.ok(/if: steps\.guard\.outputs\.ok == 'true' && steps\.prev\.outputs\.sha != '' && vars\.INDEXNOW_SUBMIT == 'true'/.test(mark));
+  assert.ok(mark.includes(`if [ "$OUTCOME" = "submitted" ] || [ "$OUTCOME" = "nothing" ]; then`));
+  assert.ok(yml.indexOf("name: Submit changed URLs") < yml.indexOf("name: Mark this commit as reported"));
   assert.ok(/submit:[\s\S]*?default: false/.test(yml), "manual run defaults to dry run");
 });
 

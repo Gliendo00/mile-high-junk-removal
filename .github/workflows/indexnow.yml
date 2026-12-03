@@ -12,7 +12,17 @@ name: IndexNow
 # Why not a Vercel event: on 2026-12-02 neither Vercel's deployment_status
 # events nor its repository_dispatch "vercel.deployment.success" event started
 # any workflow run in this repo, while the deployment records themselves were
-# written correctly. Only one trigger is used so a URL is never sent twice.
+# written correctly.
+#
+# Nothing is skipped for good: each run compares the deployed commit with the
+# newest commit IndexNow has fully reported (marked with a GitHub commit
+# status "indexnow" = success; see scripts/indexnow-baseline.js), not just
+# with the previous deployment. A run that fails, times out, is cancelled
+# because a newer push queued behind it, or never starts, leaves no mark, so
+# its changes are included in the next run. A daily scheduled run also picks
+# up commits pushed by GitHub Actions itself (the Website Agent), because
+# those pushes do not start workflows. Runs are serialized (concurrency group)
+# and a reported commit is never compared again, so a URL is not sent twice.
 #
 # Live sending is OFF until the repository variable INDEXNOW_SUBMIT is set to
 # "true" (Settings > Secrets and variables > Actions > Variables). Until then
@@ -25,6 +35,8 @@ name: IndexNow
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "40 14 * * *" # daily, 07:40 Denver (MST)
   workflow_dispatch:
     inputs:
       urls_file:
@@ -39,6 +51,7 @@ on:
 permissions:
   contents: read
   deployments: read
+  statuses: write # only to mark a commit as reported (context "indexnow")
 
 concurrency:
   group: indexnow
@@ -46,7 +59,7 @@ concurrency:
 
 jobs:
   after-production-deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -75,14 +88,21 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Find the previous successful production deployment
+      - name: Find the last fully reported commit
         id: prev
         if: steps.guard.outputs.ok == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          PREV=$(node scripts/indexnow-previous-deploy.js "${{ github.repository }}" "$SHA") || PREV=""
-          echo "Previous production commit: ${PREV:-none}"
+          PREV=$(node scripts/indexnow-baseline.js find "${{ github.repository }}" "$SHA") || PREV=""
+          if [ -n "$PREV" ]; then
+            echo "Last commit reported to IndexNow: $PREV"
+          else
+            # First live runs only: nothing marked yet, so start from the
+            # previous successful production deployment.
+            PREV=$(node scripts/indexnow-previous-deploy.js "${{ github.repository }}" "$SHA") || PREV=""
+            echo "No reported commit yet; previous production commit: ${PREV:-none}"
+          fi
           echo "sha=$PREV" >> "$GITHUB_OUTPUT"
 
       - name: Submit changed URLs
@@ -94,6 +114,24 @@ jobs:
         run: |
           node scripts/indexnow.js --from="$FROM" --to="$TO" --verify-key --log=indexnow-log.json $SUBMIT_FLAG | tee indexnow-output.txt
           { echo '### IndexNow'; echo '```'; cat indexnow-output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mark this commit as reported
+        # Only after a live run that submitted OK (200/202) or had nothing to
+        # submit. Dry runs, key-check failures and IndexNow errors leave no
+        # mark, so the next run sends those URLs again.
+        if: steps.guard.outputs.ok == 'true' && steps.prev.outputs.sha != '' && vars.INDEXNOW_SUBMIT == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          OUTCOME=$(node -p "require('./indexnow-log.json').outcome" 2>/dev/null || echo missing)
+          COUNT=$(node -p "require('./indexnow-log.json').urls.length" 2>/dev/null || echo 0)
+          echo "IndexNow outcome: $OUTCOME ($COUNT URLs)"
+          if [ "$OUTCOME" = "submitted" ] || [ "$OUTCOME" = "nothing" ]; then
+            node scripts/indexnow-baseline.js mark "${{ github.repository }}" "$SHA" "IndexNow: $OUTCOME, $COUNT URL(s)"
+            echo "Marked $SHA as reported."
+          else
+            echo "::warning::Not marking $SHA ($OUTCOME); the next run will include these changes again."
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('indexnow-log.json') != ''
