@@ -1,64 +1,133 @@
 # Mile High Junk Removal
 
-> Locally owned junk removal company serving Denver, CO and the Front Range (Aurora, Lakewood, Parker, Littleton, Arvada, Westminster, Broomfield, Thornton, Centennial, Highlands Ranch, Castle Rock, Englewood, Brighton, Commerce City, and surrounding areas). Offers same-day and next-day junk removal, hauling, and cleanout services with free estimates, donation/recycling-first disposal, and full insurance coverage. Founded by Gerardo and Ruby in late 2023.
+> Locally owned junk removal and 15-yard dumpster rental company based in Denver, Colorado, serving the Denver metro and Front Range. Same-day and next-day junk removal when the schedule allows, free estimates, pricing by trailer space ($100 minimum pickup up to $600 for a full trailer), donation and recycling first, and a fully insured crew. 5-star rated on Google with 200+ reviews. Started by Gerardo and Ruby in 2023.
 
-Contact: 303-990-1812 (call or text) · contact@milehighjunkremoval.net
-Service area: Denver metro and Front Range, Colorado
+## Quick facts
+
+- Business name: Mile High Junk Removal
+- Phone: 303-990-1812 (call or text; texting photos of the items is the fastest way to get an estimate)
+- Email: contact@milehighjunkremoval.net
+- Website: https://www.milehighjunkremoval.net/
+- Book online: https://www.milehighjunkremoval.net/book/
+- Google Business Profile: https://www.google.com/maps?cid=14327598877393898794
+- Availability: calls, texts and inquiries answered 24/7, 7 days a week. Same-day and next-day pickups when the schedule allows.
+- Based in: Denver, Colorado
+- Service area: Denver, Aurora, Lakewood, Littleton, Arvada, Westminster, Thornton, Broomfield, Centennial, Englewood, Highlands Ranch, Parker, Castle Rock, Brighton, Commerce City, Golden, Wheat Ridge, and surrounding Denver metro and Front Range communities.
+- Services: residential and commercial junk removal, furniture removal, appliance removal, mattress removal, electronics and TV recycling, house, garage, estate, storage unit and foreclosure cleanouts, yard waste, hot tub removal, shed and deck demolition, construction and remodel debris, office furniture removal, and 15-yard dumpster rental.
+- Insurance: fully insured.
+- Disposal approach: usable items are donated, metal, e-waste and appliances are recycled, and only what is left goes to the landfill.
+- Reviews: 5-star rated on Google, 200+ reviews.
+
+## Pricing (estimates)
+
+Junk removal is priced by how much space the items take up in a 14' x 7' x 4' trailer, not by the hour. Up to 1 hour of labor is included with every job. Photo and phone quotes are estimates; the final price is confirmed with the customer on-site before loading begins, and if the load is smaller than estimated the customer pays for what is actually removed. Prices include taxes.
+
+- Minimum pickup (single item or a few small pieces, under 1/8 trailer): $100
+- 1/8 load: $150
+- 1/4 load: $200
+- 3/8 load: $275
+- 1/2 load: $350
+- 5/8 load: $425
+- 3/4 load: $475
+- 7/8 load: $550
+- Full load: $600
+- Special item fees: tires $5 each (no rim) or $10 each (with rim); paint $15 per can; Freon appliances (fridges, freezers, AC units) $25 each; TVs $25 each (under 48") or $50 each (48" and over).
+- Additional labor beyond the included hour: $125 per hour. No separate stair fee for normal junk removal. No rush fee for same-day service.
+- Heavy, oversized or hard-to-access items, and dirt, rock, concrete or brick, may be priced separately; the customer is told before any work starts.
+- First-time customers: 10% off the first job (mention the offer when booking). Not valid on $100 minimum pickups.
+
+15-yard dumpster rental: $349 base rate includes delivery, pickup, up to 5 days and up to 2 tons. Extra weight is $125 per ton, prorated to actual scale weight. Hazardous chemicals, fuels, solvents, asbestos, medical waste, pressurized cylinders and liquids are not allowed.
+
+## How to get a quote or book
+
+1. Call or text 303-990-1812, ideally with photos of the items, for a free estimate.
+2. Or book online at https://www.milehighjunkremoval.net/book/
+3. For larger cleanouts, an in-person look can be arranged.
+4. The crew does all the lifting and loading, and the price is confirmed on-site before anything is loaded.
 
 ## Core pages
 
-- [Home](https://www.milehighjunkremoval.net/): Company overview, service area, same-day junk removal.
-- [Services](https://www.milehighjunkremoval.net/services.html): Full list of junk removal and cleanout services.
-- [Pricing](https://www.milehighjunkremoval.net/pricing.html): Junk removal and dumpster rental rates.
-- [About](https://www.milehighjunkremoval.net/about.html): Company background and founders.
-- [Contact](https://www.milehighjunkremoval.net/contact.html): Phone, text, and booking contact options.
-- [Book Online](https://www.milehighjunkremoval.net/book/): Online booking flow.
+- [Home](https://www.milehighjunkremoval.net/): Company overview, service area, reviews and the first-job offer.
+- [Pricing](https://www.milehighjunkremoval.net/pricing.html): All nine junk removal load tiers, special item fees, and 15-yard dumpster rental rates.
+- [Services](https://www.milehighjunkremoval.net/services.html): Every junk removal, cleanout and dumpster rental service in one place.
+- [Book Online](https://www.milehighjunkremoval.net/book/): Online booking for junk removal pickups.
+- [Contact](https://www.milehighjunkremoval.net/contact.html): Call, text or book online for a free estimate.
+- [About](https://www.milehighjunkremoval.net/about.html): The local, owner-operated team behind the company.
 
-## Services
+## Residential services
 
-- [Home Cleanouts](https://www.milehighjunkremoval.net/home-cleanouts.html)
-- [Garage Cleanouts](https://www.milehighjunkremoval.net/garage-cleanouts.html)
-- [Furniture Removal](https://www.milehighjunkremoval.net/furniture-removal.html)
-- [Appliance Disposal](https://www.milehighjunkremoval.net/appliance-disposal.html)
-- [Electronics Recycling](https://www.milehighjunkremoval.net/electronics-recycling.html)
-- [Yard Waste Removal](https://www.milehighjunkremoval.net/yard-waste-removal.html)
-- [Estate Cleanouts](https://www.milehighjunkremoval.net/estate-cleanouts.html)
-- [Foreclosure & REO Cleanouts](https://www.milehighjunkremoval.net/foreclosure-cleanouts.html)
-- [Storage Unit Cleanouts](https://www.milehighjunkremoval.net/storage-unit-cleanouts.html)
-- [Demolition Services](https://www.milehighjunkremoval.net/demolition-services.html)
-- [Hot Tub Removal](https://www.milehighjunkremoval.net/hot-tub-removal.html)
-- [Dumpster Rental](https://www.milehighjunkremoval.net/dumpster-rental.html)
-- [Same-Day Junk Removal](https://www.milehighjunkremoval.net/same-day-junk-removal.html)
-- [Commercial Junk Removal](https://www.milehighjunkremoval.net/commercial-junk-removal.html)
-- [Office Junk Removal](https://www.milehighjunkremoval.net/office-junk-removal.html)
-- [HOA Junk Removal](https://www.milehighjunkremoval.net/hoa-junk-removal.html)
-- [Property Management Junk Removal](https://www.milehighjunkremoval.net/property-management-junk-removal.html)
-- [Contractor & Remodeler Junk Removal](https://www.milehighjunkremoval.net/contractor-remodeler-junk-removal.html)
+- [Same-Day Junk Removal](https://www.milehighjunkremoval.net/same-day-junk-removal.html): Same-day pickups across the Denver metro when the schedule allows, with no rush fee.
+- [Furniture Removal & Hauling](https://www.milehighjunkremoval.net/furniture-removal.html): Couches, sectionals, mattresses, dressers and other furniture carried out and hauled away.
+- [Appliance Removal & Disposal](https://www.milehighjunkremoval.net/appliance-disposal.html): Fridges, freezers, washers, dryers, stoves and water heaters removed and recycled.
+- [Electronics & TV Recycling](https://www.milehighjunkremoval.net/electronics-recycling.html): TVs, computers, monitors and printers taken to a certified e-waste recycler.
+- [House Cleanouts](https://www.milehighjunkremoval.net/home-cleanouts.html): One room, a basement or a whole house cleared in one visit.
+- [Garage Cleanouts](https://www.milehighjunkremoval.net/garage-cleanouts.html): Garages sorted, loaded and cleared, with donatable items pulled out.
+- [Estate Cleanouts](https://www.milehighjunkremoval.net/estate-cleanouts.html): Estate cleanouts coordinated with families, executors, realtors and attorneys.
+- [Storage Unit Cleanouts](https://www.milehighjunkremoval.net/storage-unit-cleanouts.html): Full storage unit cleanouts on-site at the facility.
+- [Yard Waste Removal](https://www.milehighjunkremoval.net/yard-waste-removal.html): Branches, leaves, storm debris and yard cleanup hauled away.
+- [Hot Tub Removal](https://www.milehighjunkremoval.net/hot-tub-removal.html): Hot tubs and spas cut down on-site, carried out and hauled away.
+- [Shed, Deck & Light Demolition](https://www.milehighjunkremoval.net/demolition-services.html): Sheds, decks, fences and playsets torn down and hauled away in one visit.
+- [15-Yard Dumpster Rental](https://www.milehighjunkremoval.net/dumpster-rental.html): $349 base rate with delivery, pickup, 5 days and 2 tons included.
+
+## Commercial and property services
+
+- [Commercial Junk Removal](https://www.milehighjunkremoval.net/commercial-junk-removal.html): One-time or ongoing junk removal for Denver businesses.
+- [Office Furniture Removal](https://www.milehighjunkremoval.net/office-junk-removal.html): Desks, cubicles, chairs and filing cabinets removed, including after hours or on weekends.
+- [Construction & Remodel Debris Removal](https://www.milehighjunkremoval.net/contractor-remodeler-junk-removal.html): Recurring or one-time debris pickups for contractors and remodelers; the crew does the loading.
+- [Property Management Cleanouts](https://www.milehighjunkremoval.net/property-management-junk-removal.html): Unit turnovers, eviction cleanouts and bulk pickups for landlords and property managers.
+- [Foreclosure & REO Cleanouts](https://www.milehighjunkremoval.net/foreclosure-cleanouts.html): Trash-outs for bank-owned properties before listing, for agents, asset managers and trustees.
+- [HOA Junk Removal](https://www.milehighjunkremoval.net/hoa-junk-removal.html): Bulk items, illegal dumping cleanup, common areas and community cleanup days.
 
 ## Service areas
 
-- [Denver](https://www.milehighjunkremoval.net/denver-junk-removal.html)
-- [Aurora](https://www.milehighjunkremoval.net/aurora-junk-removal.html)
-- [Lakewood](https://www.milehighjunkremoval.net/lakewood-junk-removal.html)
-- [Parker](https://www.milehighjunkremoval.net/parker-junk-removal.html)
-- [Littleton](https://www.milehighjunkremoval.net/littleton-junk-removal.html)
-- [Arvada](https://www.milehighjunkremoval.net/arvada-junk-removal.html)
-- [Westminster](https://www.milehighjunkremoval.net/westminster-junk-removal.html)
-- [Broomfield](https://www.milehighjunkremoval.net/broomfield-junk-removal.html)
-- [Thornton](https://www.milehighjunkremoval.net/thornton-junk-removal.html)
-- [Centennial](https://www.milehighjunkremoval.net/centennial-junk-removal.html)
-- [Highlands Ranch](https://www.milehighjunkremoval.net/highlands-ranch-junk-removal.html)
-- [Castle Rock](https://www.milehighjunkremoval.net/castle-rock-junk-removal.html)
-- [Englewood](https://www.milehighjunkremoval.net/englewood-junk-removal.html)
-- [Brighton](https://www.milehighjunkremoval.net/brighton-junk-removal.html)
-- [Commerce City](https://www.milehighjunkremoval.net/commerce-city-junk-removal.html)
-- [Golden](https://www.milehighjunkremoval.net/golden-junk-removal.html)
-- [Wheat Ridge](https://www.milehighjunkremoval.net/wheat-ridge-junk-removal.html)
+- [Denver](https://www.milehighjunkremoval.net/denver-junk-removal.html): Junk removal and cleanouts in every Denver neighborhood.
+- [Aurora](https://www.milehighjunkremoval.net/aurora-junk-removal.html): Junk removal and hauling from Southlands to Fitzsimons.
+- [Lakewood](https://www.milehighjunkremoval.net/lakewood-junk-removal.html): Belmar, Green Mountain, Bear Creek and beyond.
+- [Littleton](https://www.milehighjunkremoval.net/littleton-junk-removal.html): Historic Downtown Littleton to Ken Caryl.
+- [Arvada](https://www.milehighjunkremoval.net/arvada-junk-removal.html): Olde Town Arvada to Candelas and Leyden Rock.
+- [Westminster](https://www.milehighjunkremoval.net/westminster-junk-removal.html): Standley Lake to the Promenade.
+- [Thornton](https://www.milehighjunkremoval.net/thornton-junk-removal.html): Original Thornton, Carpenter Park, Riverdale and beyond.
+- [Broomfield](https://www.milehighjunkremoval.net/broomfield-junk-removal.html): Interlocken offices to Anthem homes.
+- [Centennial](https://www.milehighjunkremoval.net/centennial-junk-removal.html): Piney Creek, Willow Creek, SouthGlenn and beyond.
+- [Englewood](https://www.milehighjunkremoval.net/englewood-junk-removal.html): South Broadway and CityCenter condos, duplexes and homes.
+- [Highlands Ranch](https://www.milehighjunkremoval.net/highlands-ranch-junk-removal.html): Backcountry, Northridge, Southridge, with HOA-friendly scheduling.
+- [Parker](https://www.milehighjunkremoval.net/parker-junk-removal.html): Parker homes and HOA communities.
+- [Castle Rock](https://www.milehighjunkremoval.net/castle-rock-junk-removal.html): The Meadows, Founders Village and downtown.
+- [Brighton](https://www.milehighjunkremoval.net/brighton-junk-removal.html): Brighton Crossings, Bromley Park and the historic downtown.
+- [Commerce City](https://www.milehighjunkremoval.net/commerce-city-junk-removal.html): Reunion, Belle Creek, Buffalo Run and historic Commerce City.
+- [Golden](https://www.milehighjunkremoval.net/golden-junk-removal.html): Downtown Golden, Goosetown, the School of Mines area and the foothills.
+- [Wheat Ridge](https://www.milehighjunkremoval.net/wheat-ridge-junk-removal.html): The 38th Avenue corridor, Applewood and along Clear Creek.
 
-## Guides
+## Cost and pricing guides
 
-- [Blog](https://www.milehighjunkremoval.net/blog.html): Junk removal tips, cost guides, and cleanout checklists for the Denver metro.
+- [How Much Does Junk Removal Cost in Denver?](https://www.milehighjunkremoval.net/blog-junk-removal-cost-guide.html): Denver junk removal runs $100 to $600 by trailer space, with all nine tiers and real cost examples.
+- [How Our Pricing Actually Works](https://www.milehighjunkremoval.net/blog-how-our-pricing-works.html): What pricing by trailer space means for an estimate.
+- [Dumpster Rental vs. Junk Removal](https://www.milehighjunkremoval.net/blog-dumpster-rental-vs-junk-removal.html): How to choose between a 15-yard dumpster and full-service removal.
+- [3 Ways to Get Rid of Junk in Denver](https://www.milehighjunkremoval.net/blog-3-ways-to-get-rid-of-junk.html): Junk removal vs. dump trailer rental vs. hauling it yourself.
+
+## Local disposal guides
+
+- [Bulky Item Pickup Around Denver: City-by-City Guide](https://www.milehighjunkremoval.net/blog-bulky-item-pickup-denver-metro.html): What Denver, Aurora, Lakewood, Arvada, Thornton and other cities offer for bulky items, and when hiring a crew makes more sense.
+- [How to Get Rid of an Old Mattress in Denver](https://www.milehighjunkremoval.net/blog-mattress-disposal-denver.html): City pickup rules, drop-off, recycling, donation and haul-away options.
+- [Appliance Recycling Guide for Denver](https://www.milehighjunkremoval.net/blog-appliance-recycling-guide.html): Freon recovery, special handling and haul-away costs.
+- [Furniture Donation Guide for Denver](https://www.milehighjunkremoval.net/blog-furniture-donation-guide.html): What donation centers typically accept and what happens to the rest.
+- [Construction Debris Removal in Denver](https://www.milehighjunkremoval.net/blog-construction-debris-removal.html): What renovation debris can be hauled and typical costs.
+- [What Happens to Your Junk After We Haul It Away](https://www.milehighjunkremoval.net/blog-what-happens-to-your-junk.html): Donation, recycling, then the landfill, in that order.
+
+## Cleanout checklists
+
+- [Garage Cleanout Guide](https://www.milehighjunkremoval.net/blog-garage-cleanout-guide.html): A zone-by-zone approach to clearing a packed garage.
+- [Estate Cleanout Checklist](https://www.milehighjunkremoval.net/blog-estate-cleanout-checklist.html): A room-by-room checklist for estate cleanouts.
+- [Hoarder Cleanout Guide](https://www.milehighjunkremoval.net/blog-hoarder-cleanout-guide.html): How a hoarding cleanout works, handled with discretion.
+- [Rental Property Cleanout Guide](https://www.milehighjunkremoval.net/blog-rental-property-cleanout-guide.html): Clearing tenant belongings and turning a unit around fast.
+- [Storage Unit Cleanout Guide](https://www.milehighjunkremoval.net/blog-storage-unit-cleanout-guide.html): Clearing out a storage unit you are ready to give up.
+- [Moving Checklist: What to Get Rid Of](https://www.milehighjunkremoval.net/blog-moving-checklist-junk.html): What to clear out before moving day.
+- [Spring Cleaning Checklist for Denver Homes](https://www.milehighjunkremoval.net/blog-spring-cleaning-checklist.html): A room-by-room spring cleaning checklist.
+- [Seasonal Cleanout Guide](https://www.milehighjunkremoval.net/blog-seasonal-cleanout-guide.html): What piles up each season in Denver and how to handle it.
 
 ## Optional
 
-- [Privacy Policy](https://www.milehighjunkremoval.net/privacy-policy): Privacy practices (not indexed for search).
+- [Blog](https://www.milehighjunkremoval.net/blog.html): All junk removal tips, cost guides and cleanout checklists.
+- [Instagram](https://www.instagram.com/milehigh_junkremoval/): Recent jobs and cleanups around the Denver metro.
+- [Facebook](https://www.facebook.com/MileHighJunkRemoval/): Company updates.
+- [Privacy Policy](https://www.milehighjunkremoval.net/privacy-policy): Privacy practices.
