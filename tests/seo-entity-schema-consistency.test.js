@@ -107,6 +107,7 @@ for (const rel of files) {
     const sameAs = business.sameAs || [];
     for (const url of [
       "https://www.facebook.com/MileHighJunkRemoval/",
+      "https://www.facebook.com/Dennverjunkremoval/", // business page, owner-confirmed 2026-12-04
       "https://www.instagram.com/milehigh_junkremoval/",
       "https://www.tiktok.com/@mile.high.junk.removal",
       BBB_SAMEAS_URL,
