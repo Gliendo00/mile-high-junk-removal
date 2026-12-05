@@ -9,6 +9,38 @@
    <link rel="stylesheet"> in each page's <head> rather than @import here,
    since @import blocks discovery until this file itself has downloaded. */
 
+/* Work Sans arrives from Google Fonts with display=swap, so text first
+   renders in a fallback font. This local Arial is scaled (size-adjust,
+   measured against ~27k characters of real page text in Work Sans) to take the same space, so the swap does
+   not re-wrap the homepage price line and offer text (layout shift). */
+@font-face {
+  font-family: "Work Sans Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  font-weight: 400;
+  size-adjust: 111.8%;
+  ascent-override: 83.18%;
+  descent-override: 21.47%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Work Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold");
+  font-weight: 600;
+  size-adjust: 103.2%;
+  ascent-override: 90.12%;
+  descent-override: 23.26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Work Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold");
+  font-weight: 700;
+  size-adjust: 103.7%;
+  ascent-override: 89.68%;
+  descent-override: 23.14%;
+  line-gap-override: 0%;
+}
+
 :root {
   --color-bg: #ffffff;
   --color-surface: #ffffff;
@@ -53,7 +85,7 @@
 
   --font-heading: "Fredoka", system-ui, sans-serif;
   --font-heading-weight: 700;
-  --font-body: "Work Sans", system-ui, sans-serif;
+  --font-body: "Work Sans", "Work Sans Fallback", system-ui, sans-serif;
 
   --space-2: 8.8px;
   --space-3: 13.2px;
@@ -594,6 +626,13 @@ a.tag-outline:hover { background: var(--color-neon-deep); }
   .donate-callout { padding: 28px 22px !important; }
 }
 
+/* Homepage price line: with Work Sans it is always 4 lines from 316px to
+   417px wide. Reserve those 4 lines (4 x 1.65em line-height) so a narrower
+   fallback font cannot render 3 lines first and grow when Work Sans loads.
+   Never adds space once Work Sans is in. */
+@media (min-width: 316px) and (max-width: 417px) {
+  .hero-price { min-height: 6.6em; }
+}
 .donate-callout {
   background: var(--color-accent-2-100);
   border: 1px solid var(--color-accent-2-200);
