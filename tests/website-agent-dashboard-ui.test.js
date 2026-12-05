@@ -170,7 +170,7 @@ test("visual redesign (2026-10): the dark terminal-console wrapper is gone — t
   assert.ok(waHtml.includes('class="admin-list-heading admin-wa-heading"'), "the page title should reuse the shared .admin-list-heading component, same as every other admin page");
   const adminCss = fs.readFileSync(path.join(__dirname, "..", "admin", "admin.css"), "utf8");
   assert.ok(!/\.admin-wa-console\s*\{/.test(adminCss), "no .admin-wa-console rule should remain in admin.css");
-  assert.ok(/\.admin-wa-panel\s*\{[^}]*background:\s*#fff/.test(adminCss), "Website Agent panels should be white cards like .admin-home-card/.admin-proposal-card elsewhere, not dark");
+  assert.ok(/\.admin-wa-panel\s*\{[^}]*background:\s*(#fff|var\(--mh-surface\))/.test(adminCss), "Website Agent panels should be light cards (white, or the shared --mh-surface token) like .admin-home-card/.admin-proposal-card elsewhere, not dark");
 });
 
 // =======================================================================

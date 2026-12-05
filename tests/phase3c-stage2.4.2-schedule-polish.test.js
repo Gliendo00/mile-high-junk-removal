@@ -529,7 +529,7 @@ test("admin/admin.css: root-cause regression guard — a comment ending in the l
   }
   const stripped = stripCssComments(css);
   assert.ok(
-    /\.admin-schedule-card\s*\{[^}]*background:\s*#fff/.test(stripped),
+    /\.admin-schedule-card\s*\{[^}]*background:\s*(#fff|var\(--mh-surface\))/.test(stripped),
     "after correctly stripping every /* ... */ comment in the file, .admin-schedule-card { background: #fff ... } must still be present as real, parseable CSS — this fails again if any comment anywhere earlier in the file accidentally contains a literal '*/' sequence, exactly like the historical bug this guards against"
   );
 });

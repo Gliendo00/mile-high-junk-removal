@@ -127,7 +127,7 @@
   font-size: 12.5px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #39ff14;
+  color: var(--mh-green);
   white-space: nowrap;
   min-width: 0;
   overflow: hidden;
@@ -175,15 +175,15 @@
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 14px;
-  color: rgba(57, 255, 20, 0.7);
+  color: rgba(105, 194, 42, 0.7);
   text-decoration: none;
   white-space: nowrap;
 }
-.admin-nav-item:hover { color: #39ff14; background: rgba(255, 255, 255, 0.06); }
+.admin-nav-item:hover { color: var(--mh-green); background: rgba(255, 255, 255, 0.06); }
 .admin-nav-item-icon { flex: none; }
 .admin-nav-item.is-active {
-  background: rgba(57, 255, 20, 0.12);
-  color: #39ff14;
+  background: rgba(105, 194, 42, 0.12);
+  color: var(--mh-green);
 }
 /* Pricing Calculator pass: the 9th destination made this row ~95px wider.
    Between the desktop breakpoint and 1600px (where the row is tighter than
@@ -208,23 +208,23 @@
   padding: 0 12px;
 }
 .admin-btn-primary.admin-drop-lead-btn {
-  background: #39ff14;
+  background: var(--mh-green);
   color: #0b0c08;
-  border-color: #39ff14;
+  border-color: var(--mh-green);
 }
-.admin-btn-primary.admin-drop-lead-btn:hover { background: #5dff40; filter: none; }
+.admin-btn-primary.admin-drop-lead-btn:hover { background: var(--mh-green-hover); filter: none; }
 .admin-drop-lead-arrow { width: 14px; height: 14px; }
 @media (min-width: 420px) {
   .admin-drop-lead-btn { padding: 0 16px; }
 }
 .admin-header .admin-btn-ghost {
-  border-color: rgba(57, 255, 20, 0.4);
-  color: rgba(57, 255, 20, 0.85);
+  border-color: rgba(105, 194, 42, 0.4);
+  color: rgba(105, 194, 42, 0.85);
 }
 .admin-header .admin-btn-ghost:hover {
-  background: rgba(57, 255, 20, 0.1);
-  border-color: #39ff14;
-  color: #39ff14;
+  background: rgba(105, 194, 42, 0.1);
+  border-color: var(--mh-green);
+  color: var(--mh-green);
 }
 /* Log Out moves into the mobile More sheet (see admin-chrome.js) so the
    header has room for the new branded wordmark — the same #logout-btn
@@ -261,7 +261,7 @@
   right: 0;
   bottom: 0;
   background: var(--color-dark, #14150f);
-  border-top: 1px solid rgba(57, 255, 20, 0.18);
+  border-top: 1px solid rgba(105, 194, 42, 0.18);
   padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
   z-index: 20;
 }
@@ -280,7 +280,7 @@
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 10.5px;
-  color: rgba(57, 255, 20, 0.55);
+  color: rgba(105, 194, 42, 0.55);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -292,8 +292,8 @@
   white-space: nowrap;
 }
 .admin-bottom-nav-item.is-active {
-  background: rgba(57, 255, 20, 0.12);
-  color: #39ff14;
+  background: rgba(105, 194, 42, 0.12);
+  color: var(--mh-green);
 }
 /* The More item is a real <button>, not an <a> like its 4 siblings — needs
    the usual native-button reset so it matches them exactly (same font,
@@ -363,7 +363,7 @@
   padding: 0 14px;
   border-radius: 10px;
   border: 1px solid var(--color-neutral-200, #eee7db);
-  background: #fff;
+  background: var(--mh-surface);
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 13.5px;
@@ -405,7 +405,7 @@
   min-height: 44px;
   border-radius: 10px;
   border: 1px solid var(--color-neutral-200, #eee7db);
-  background: #fff;
+  background: var(--mh-surface);
   font-size: 18px;
   font-weight: 700;
   color: var(--color-text, #201e1d);
@@ -481,7 +481,7 @@
   padding: 5px 4px 4px 6px;
   border-radius: 8px;
   border: 1px solid transparent;
-  background: #fff;
+  background: var(--mh-surface);
   font-family: var(--font-body);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -565,7 +565,7 @@
 }
 .admin-daily-job-card {
   display: block;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: 12px;
   padding: 12px 14px;
@@ -634,7 +634,7 @@
   flex: 1 1 136px;
   min-width: 136px;
   text-align: left;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-top: 3px solid var(--color-neutral-300, #dcd3c4);
   border-radius: 10px;
@@ -769,7 +769,7 @@
   min-height: 68px;
   border-radius: 12px;
   border: 1px solid var(--color-neutral-200, #eee7db);
-  background: #fff;
+  background: var(--mh-surface);
   font-family: var(--font-body);
   cursor: pointer;
 }
@@ -790,7 +790,7 @@
 /* single day is in view (Year; Week/Month before a day is tapped).         */
 /* ------------------------------------------------------------------ */
 .admin-quick-expense-bar {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: 12px;
   padding: 12px 14px;
@@ -813,7 +813,7 @@
   min-height: 52px;
   border-radius: 10px;
   border: 1px solid var(--color-neutral-200, #eee7db);
-  background: #fff;
+  background: var(--mh-surface);
   cursor: pointer;
 }
 .admin-quick-expense-btn-icon { font-size: 18px; line-height: 1; }
@@ -1120,7 +1120,7 @@ button.admin-financial-card:focus-visible {
    equally to Yesterday and any date reached via the previous/next-day
    arrows, which all reuse this exact same card/markup. */
 .admin-schedule-card {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-400, #c0b6a5);
   border-left: 5px solid var(--color-neutral-400, #c0b6a5);
   border-radius: 12px;
@@ -1204,7 +1204,7 @@ button.admin-financial-card:focus-visible {
 }
 .admin-btn-ghost:hover { background: rgba(255, 255, 255, 0.08); }
 .admin-btn-outline {
-  background: #fff;
+  background: var(--mh-surface);
   border-color: var(--color-neutral-300, #dcd3c4);
   color: var(--color-text, #201e1d);
   min-height: 44px;
@@ -1224,7 +1224,7 @@ button.admin-financial-card:focus-visible {
    "careful/irreversible-ish" at a glance without needing a confirm dialog
    on top of it. */
 .admin-btn-danger {
-  background: #fff;
+  background: var(--mh-surface);
   border-color: #b91c1c;
   color: #b91c1c;
   min-height: 44px;
@@ -1236,7 +1236,7 @@ button.admin-financial-card:focus-visible {
    the same orange family as .admin-proposal-status-needs_revision, so
    the button and the status it produces read as the same concept. */
 .admin-btn-warn {
-  background: #fff;
+  background: var(--mh-surface);
   border-color: #c2410c;
   color: #c2410c;
   min-height: 44px;
@@ -1260,7 +1260,7 @@ button.admin-financial-card:focus-visible {
   width: 100%;
   max-width: 380px;
   background: #000;
-  border: 1px solid rgba(57, 255, 20, 0.4);
+  border: 1px solid rgba(105, 194, 42, 0.4);
   border-radius: 16px;
   padding: 28px 24px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
@@ -1277,21 +1277,21 @@ button.admin-financial-card:focus-visible {
   font-weight: 900;
   font-style: italic;
   font-size: 21px;
-  color: #39ff14;
+  color: var(--mh-green);
 }
-.admin-login-card .admin-field label { color: #39ff14; }
+.admin-login-card .admin-field label { color: var(--mh-green); }
 .admin-login-card .admin-field input {
   background: #0b0c08;
-  border-color: rgba(57, 255, 20, 0.4);
-  color: #39ff14;
+  border-color: rgba(105, 194, 42, 0.4);
+  color: var(--mh-green);
 }
-.admin-login-card .admin-field input::placeholder { color: rgba(57, 255, 20, 0.45); }
+.admin-login-card .admin-field input::placeholder { color: rgba(105, 194, 42, 0.45); }
 .admin-login-card .admin-field input:focus {
-  outline: 2px solid #39ff14;
+  outline: 2px solid var(--mh-green);
   outline-offset: 1px;
-  border-color: #39ff14;
+  border-color: var(--mh-green);
 }
-.admin-login-card .admin-field-hint { color: rgba(57, 255, 20, 0.6); }
+.admin-login-card .admin-field-hint { color: rgba(105, 194, 42, 0.6); }
 .admin-field { margin-bottom: 16px; }
 .admin-field label {
   display: block;
@@ -1311,7 +1311,7 @@ button.admin-financial-card:focus-visible {
   font-size: 16px; /* 16px avoids iOS auto-zoom on focus */
   font-family: var(--font-body);
   box-sizing: border-box;
-  background: #fff;
+  background: var(--mh-surface);
   color: var(--color-text, #201e1d);
 }
 .admin-field textarea {
@@ -1336,10 +1336,10 @@ button.admin-financial-card:focus-visible {
   width: 100%;
   margin-top: 4px;
   background: #000;
-  border: 1px solid #39ff14;
-  color: #39ff14;
+  border: 1px solid var(--mh-green);
+  color: var(--mh-green);
 }
-.admin-login-submit:hover { background: #39ff14; color: #0b0c08; filter: none; }
+.admin-login-submit:hover { background: var(--mh-green); color: #0b0c08; filter: none; }
 
 /* 2026-09-18-v2 pricing update — live calculated context (included weight,
    pounds overweight, this booking's own locked-in rate, calculated charge)
@@ -1381,7 +1381,7 @@ button.admin-financial-card:focus-visible {
   min-height: 44px;
   padding: 8px 6px;
   border: none;
-  background: #fff;
+  background: var(--mh-surface);
   font-family: var(--font-body);
   font-size: 13.5px;
   font-weight: 700;
@@ -1409,7 +1409,7 @@ button.admin-financial-card:focus-visible {
   padding: 0 12px;
   border: 1px solid var(--color-neutral-300, #dcd3c4);
   border-radius: 10px;
-  background: #fff;
+  background: var(--mh-surface);
   box-sizing: border-box;
 }
 .admin-quote-input-wrap:focus-within { outline: 2px solid var(--color-accent-700, #2f6f13); outline-offset: 1px; }
@@ -1468,7 +1468,7 @@ button.admin-financial-card:focus-visible {
   padding: 7px 2px;
   border-radius: 12px;
   border: 1px solid var(--color-neutral-200, #eee7db);
-  background: #fff;
+  background: var(--mh-surface);
   cursor: pointer;
   font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;
@@ -1546,7 +1546,7 @@ button.admin-financial-card:focus-visible {
 }
 .admin-booking-card {
   display: block;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-left: 5px solid var(--color-neutral-300, #dcd3c4);
   border-radius: var(--admin-radius-lg);
@@ -1738,7 +1738,7 @@ button.admin-financial-card:focus-visible {
   border-radius: 999px;
   border: 1.5px solid #b91c1c;
   color: #b91c1c;
-  background: #fff;
+  background: var(--mh-surface);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -1914,7 +1914,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
   padding: 0 14px;
   border-radius: 10px;
   border: 1px solid var(--color-neutral-200, #eee7db);
-  background: #fff;
+  background: var(--mh-surface);
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 13.5px;
@@ -2003,7 +2003,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
 .admin-charge-row > .admin-btn { align-self: flex-start; }
 
 .admin-empty, .admin-loading, .admin-error-banner {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px dashed var(--color-neutral-300, #dcd3c4);
   border-radius: 12px;
   padding: 24px 16px;
@@ -2034,7 +2034,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
   font-size: 16px;
   font-family: var(--font-body);
   box-sizing: border-box;
-  background: #fff;
+  background: var(--mh-surface);
 }
 .admin-search-input:focus {
   outline: 2px solid var(--color-accent-700, #2f6f13);
@@ -2071,7 +2071,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
 .admin-sheet {
   width: 100%;
   max-width: 480px;
-  background: #fff;
+  background: var(--mh-surface);
   border-radius: 18px 18px 0 0;
   padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
@@ -2198,7 +2198,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
 }
 
 .admin-detail-hero {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: 14px;
   padding: 16px;
@@ -2289,7 +2289,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
 }
 .admin-quick-primary { background: var(--color-accent-700, #2f6f13); color: #fff; }
 .admin-quick-secondary {
-  background: #fff;
+  background: var(--mh-surface);
   border-color: var(--color-neutral-300, #dcd3c4);
   color: var(--color-text, #201e1d);
 }
@@ -2316,7 +2316,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
 }
 
 .admin-section {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: 14px;
   padding: 16px;
@@ -2523,7 +2523,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
   padding: 12px 14px;
   border: 1px solid var(--color-neutral-300, #dcd3c4);
   border-radius: 10px;
-  background: #fff;
+  background: var(--mh-surface);
   margin-bottom: 16px;
 }
 .admin-client-summary[hidden] { display: none; }
@@ -2542,7 +2542,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
   margin-top: 8px;
   border: 1px solid var(--color-neutral-300, #dcd3c4);
   border-radius: 10px;
-  background: #fff;
+  background: var(--mh-surface);
   overflow: hidden;
 }
 .admin-typeahead-panel[hidden] { display: none; }
@@ -2673,7 +2673,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
   top: 100%;
   z-index: 30;
   margin-top: 4px;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-300, #dcd3c4);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
@@ -2719,7 +2719,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 10px;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   box-shadow: 0 1px 3px rgba(20, 21, 15, 0.06);
@@ -2765,7 +2765,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
        — triggered by the new "Filters (N)" button (admin/expenses.js).
    --------------------------------------------------------------------- */
 .admin-expense-filters {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   box-shadow: 0 1px 3px rgba(20, 21, 15, 0.06);
@@ -2835,7 +2835,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
    stacked rows) but its own class since the two lists can evolve
    independently. */
 .admin-expense-row {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-md);
   box-shadow: 0 1px 3px rgba(20, 21, 15, 0.06);
@@ -2971,7 +2971,7 @@ body.admin-print-mode .admin-bottom-nav { display: none !important; }
    (.admin-section-muted), given a general-purpose name here.
    --------------------------------------------------------------------- */
 .admin-card {
-  background: #fff;
+  background: var(--mh-surface);
   border-radius: var(--admin-radius-lg);
   padding: var(--admin-space-16);
 }
@@ -3161,7 +3161,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   height: 32px;
   border-radius: var(--admin-radius-sm);
   border: 1px solid var(--color-neutral-200, #eee7db);
-  background: #fff;
+  background: var(--mh-surface);
   color: var(--color-neutral-700, #645c50);
   cursor: pointer;
 }
@@ -3365,13 +3365,13 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   padding: 0 16px;
   margin: 0;
   border: 0;
-  border-bottom: 1px solid rgba(57, 255, 20, 0.18);
+  border-bottom: 1px solid rgba(105, 194, 42, 0.18);
   border-radius: 0;
   background: var(--color-dark, #14150f);
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 14px;
-  color: #39ff14;
+  color: var(--mh-green);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -3458,7 +3458,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
      read as neon green rather than a neutral white/gray — dimmed for an
      inactive row, full brightness for the active one (see .is-active
      below), so there's still a clear hierarchy between the two. */
-  color: rgba(57, 255, 20, 0.75);
+  color: rgba(105, 194, 42, 0.75);
   text-decoration: none;
   white-space: nowrap;
   text-align: left;
@@ -3470,17 +3470,17 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 .admin-dash-nav-link svg { flex: none; }
 .admin-dash-nav-link span.admin-dash-nav-link-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
 .admin-lead-arrow-inline { vertical-align: -1px; margin-left: 1px; }
-.admin-dash-nav-link:hover { background: rgba(255, 255, 255, 0.06); color: #39ff14; }
+.admin-dash-nav-link:hover { background: rgba(255, 255, 255, 0.06); color: var(--mh-green); }
 /* Darker charcoal highlight + a brand-green left accent bar, replacing the
    previous solid bright-green fill — a calmer "this row is selected"
    treatment, closer to the approved mockup than a loud green pill. */
 .admin-dash-nav-link.is-active {
   background: rgba(255, 255, 255, 0.08);
-  color: #39ff14;
+  color: var(--mh-green);
   border-left-color: var(--color-accent-700, #2f6f13);
 }
 .admin-dash-nav-link .admin-nav-badge { background: rgba(255, 255, 255, 0.22); color: #fff; }
-.admin-dash-nav-link.is-active .admin-nav-badge { background: rgba(255, 255, 255, 0.16); color: #39ff14; }
+.admin-dash-nav-link.is-active .admin-nav-badge { background: rgba(255, 255, 255, 0.16); color: var(--mh-green); }
 
 /* Quick Actions — distinct button-like rows (subtle border + fill), so
    they read as actions rather than more nav destinations. */
@@ -3507,7 +3507,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(57, 255, 20, 0.4);
+  color: rgba(105, 194, 42, 0.4);
 }
 
 .admin-dash-content {
@@ -3593,7 +3593,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-full);
   padding: 4px 6px 4px 14px;
@@ -3649,7 +3649,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   .admin-home-metrics { grid-template-columns: repeat(4, 1fr); }
 }
 .admin-home-metric-card {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   padding: 13px 14px 12px;
@@ -3683,7 +3683,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 
 /* Shared white-card shell for every section below the metrics row. */
 .admin-home-card {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   box-shadow: 0 1px 3px rgba(20, 21, 15, 0.06);
@@ -3803,7 +3803,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   padding: 0 12px;
   border-radius: var(--admin-radius-full);
   background: var(--color-dark, #14150f);
-  color: #39ff14;
+  color: var(--mh-green);
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 12px;
@@ -3892,7 +3892,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   color: var(--color-neutral-600, #82796a);
   margin-bottom: 3px;
 }
-.admin-home-pulse-item-net .admin-home-pulse-label { color: rgba(57, 255, 20, 0.75); }
+.admin-home-pulse-item-net .admin-home-pulse-label { color: rgba(105, 194, 42, 0.75); }
 .admin-home-pulse-value {
   font-family: var(--font-heading);
   font-weight: 900;
@@ -3900,7 +3900,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   font-size: 16px;
   color: var(--color-text, #201e1d);
 }
-.admin-home-pulse-item-net .admin-home-pulse-value { color: #39ff14; }
+.admin-home-pulse-item-net .admin-home-pulse-value { color: var(--mh-green); }
 
 /* Home-only spacing and hierarchy. Keep shared admin components unchanged. */
 .admin-home-page .admin-main { padding-top: 12px; }
@@ -3960,7 +3960,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 .admin-home-page .admin-home-qa-btn:first-child {
   background: var(--color-dark);
   border-color: var(--color-dark);
-  color: #39ff14;
+  color: var(--mh-green);
 }
 .admin-home-page .admin-home-qa-btn:last-child { grid-column: 1 / -1; }
 .admin-home-page .admin-home-qa-btn:focus-visible,
@@ -3971,7 +3971,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 .admin-home-page .admin-home-pulse-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .admin-home-page .admin-home-pulse-item { min-width: 0; padding: 8px; }
 .admin-home-page .admin-home-pulse-label { color: var(--color-neutral-700); }
-.admin-home-page .admin-home-pulse-item-net .admin-home-pulse-label { color: rgba(57, 255, 20, 0.85); }
+.admin-home-page .admin-home-pulse-item-net .admin-home-pulse-label { color: rgba(105, 194, 42, 0.85); }
 @media (min-width: 600px) {
   .admin-home-page .admin-home-quick-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .admin-home-page .admin-home-qa-btn { flex-direction: column; justify-content: center; text-align: center; }
@@ -3994,7 +3994,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   padding: 12px 14px;
@@ -4029,7 +4029,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
    app rather than inventing a new interaction pattern. */
 .admin-home-marketing-card {
   display: block;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   padding: 12px 14px;
@@ -4265,7 +4265,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 }
 
 .admin-proposal-card {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   padding: 12px 14px;
@@ -4442,7 +4442,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   gap: 10px;
   flex-wrap: wrap;
   width: 100%;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   padding: 10px 14px;
@@ -4470,7 +4470,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 .admin-report-row-outcome-research-pending { background: #1d4ed8; color: #fff; }
 
 .admin-report-detail {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   padding: 14px;
@@ -4569,7 +4569,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   padding: 4px 11px;
   border-radius: var(--admin-radius-full);
   border: 1px solid var(--color-neutral-300, #dcd3c4);
-  background: #fff;
+  background: var(--mh-surface);
   font-family: 'Courier New', Consolas, monospace;
   font-size: 11px;
   font-weight: 700;
@@ -4632,7 +4632,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   gap: 5px;
   padding: 3px 9px;
   border-radius: var(--admin-radius-full);
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   font-family: 'Courier New', Consolas, monospace;
   font-size: 10px;
@@ -4665,7 +4665,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
   margin-bottom: 20px;
 }
 .admin-wa-metric-card {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   box-shadow: 0 1px 3px rgba(20, 21, 15, 0.06);
@@ -4718,7 +4718,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 .admin-wa-more-link-inline { margin-top: 0; text-transform: none; letter-spacing: normal; font-family: var(--font-body); }
 
 .admin-wa-panel {
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px solid var(--color-neutral-200, #eee7db);
   border-radius: var(--admin-radius-lg);
   box-shadow: 0 1px 3px rgba(20, 21, 15, 0.06);
@@ -4749,7 +4749,7 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 .admin-wa-empty-note {
   color: var(--color-neutral-600, #82796a);
   font-size: 13px;
-  background: #fff;
+  background: var(--mh-surface);
   border: 1px dashed var(--color-neutral-300, #dcd3c4);
   border-radius: var(--admin-radius-lg);
   padding: 14px;
@@ -5004,3 +5004,166 @@ a.admin-lead-card-view:hover { color: var(--color-neutral-700, #645c50); }
 .admin-client-review-row .admin-review-star svg { width: 18px; height: 18px; }
 .admin-client-review-text { font-weight: 600; }
 .admin-client-review-meta { font-size: 12px; color: #5b6056; }
+
+/* ===================================================================== */
+/* Look C: "Mile High Brand" polish pass (2026-12)                        */
+/* Restyle only: no layout or behavior changes. Picked by the owner from  */
+/* the Home/Schedule mockups (pale green page, brand green, Antonio       */
+/* headings over Figtree body, near-black header). Everything below reads */
+/* from the --mh-* tokens, so the later full refresh (desktop sidebar,    */
+/* page shells) can retune the whole CRM from this one block.             */
+/* ===================================================================== */
+:root {
+  --mh-ink: #14150f;
+  --mh-green: #69c22a;          /* bright brand green: on dark surfaces only */
+  --mh-green-hover: #7fd43f;
+  --mh-green-700: #2f6f13;      /* buttons, links, green text on light */
+  --mh-green-800: #1f4d0c;
+  --mh-page: #e6f1da;           /* pale green page background */
+  --mh-surface: #f7fbf2;        /* cards and panels (was plain white) */
+  --mh-surface-sunken: #eef6e6;
+  --mh-border: #cfe2bd;
+  --mh-divider: #e2eed6;
+  --mh-text: #14150f;
+  --mh-muted: #4f5a47;          /* 7:1 on --mh-surface */
+  --mh-subtle: #66725d;         /* 4.9:1 on --mh-surface */
+  --mh-nav-text: #d6d9cf;
+  --mh-shadow: 0 1px 2px rgba(31, 77, 12, 0.06), 0 1px 3px rgba(31, 77, 12, 0.05);
+
+  /* The admin pages already load Antonio + Figtree, but styles.css now
+     names Fredoka / Work Sans (not loaded here), so the CRM was falling
+     back to system fonts. Point the shared font tokens at what is loaded. */
+  --font-heading: "Antonio", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+
+  /* Re-tint the shared neutrals (beige on the public site) to the green
+     family, admin only: admin.css loads after styles.css. */
+  --admin-tint: var(--mh-surface-sunken);
+  --color-text: var(--mh-text);
+  --color-neutral-200: var(--mh-border);
+  --color-neutral-300: #bcd5a6;
+  --color-neutral-600: var(--mh-subtle);
+  --color-neutral-700: var(--mh-muted);
+}
+
+.admin-body { background: var(--mh-page); color: var(--mh-text); font-family: var(--font-body); }
+
+/* Header + nav */
+.admin-header { background: var(--mh-ink); border-bottom: 3px solid var(--mh-green); }
+.admin-brand-wordmark-line { font-style: normal; font-weight: 700; color: var(--mh-green); }
+.admin-brand-wordmark-line:last-child { color: #ffffff; opacity: 1; }
+.admin-nav-item { color: var(--mh-nav-text); font-weight: 600; }
+.admin-nav-item:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+.admin-nav-item.is-active { background: var(--mh-green); color: var(--mh-ink); font-weight: 700; }
+.admin-nav-item.is-active .admin-nav-badge { background: var(--mh-ink); color: #ffffff; }
+.admin-header .admin-btn-ghost { border-color: rgba(255, 255, 255, 0.22); color: var(--mh-nav-text); }
+.admin-header .admin-btn-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.4); color: #ffffff; }
+.admin-btn-primary.admin-drop-lead-btn { background: var(--mh-green); border-color: var(--mh-green); color: var(--mh-ink); }
+.admin-bottom-nav { background: var(--mh-ink); border-top: 3px solid var(--mh-green); }
+.admin-bottom-nav-item { color: var(--mh-nav-text); }
+.admin-bottom-nav-item.is-active { background: var(--mh-green); color: var(--mh-ink); }
+
+/* Page titles + big numbers: upright Antonio caps (no synthetic italic) */
+.admin-list-heading h1, .admin-list-heading h2,
+.admin-home-greeting h1 {
+  font-family: var(--font-heading);
+  font-style: normal;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--mh-text);
+}
+.admin-list-heading h1, .admin-list-heading h2 { font-size: 28px; }
+.admin-home-greeting h1 { font-size: clamp(24px, 6vw, 32px); }
+.admin-home-metric-value,
+.admin-home-pulse-value {
+  font-family: var(--font-heading);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.admin-home-metric-value { font-size: 30px; }
+.admin-home-metric-label { color: var(--mh-subtle); }
+.admin-home-card-title { color: var(--mh-text); }
+
+/* Panels: one soft green border instead of the heavy 3px green top edge */
+.admin-daily-job-card,
+.admin-quick-expense-bar,
+.admin-lead-card,
+.admin-client-summary,
+.admin-typeahead-panel,
+.admin-address-autocomplete-panel,
+.admin-expense-total-summary,
+.admin-expense-filters,
+.admin-expense-row,
+.admin-charge-row,
+.admin-detail-hero,
+.admin-section,
+.admin-home-search,
+.admin-home-metric-card,
+.admin-home-card,
+.admin-home-marketing-row,
+.admin-duplicate-card,
+.admin-card-flat,
+.admin-sheet {
+  border-color: var(--mh-border);
+  border-top-width: 1px;
+}
+.admin-home-card-priority { border-top: 3px solid var(--mh-green-700); }
+.admin-home-metric-card,
+.admin-home-card,
+.admin-booking-card,
+.admin-section,
+.admin-detail-hero,
+.admin-home-search { box-shadow: var(--mh-shadow); }
+.admin-booking-card { border-color: var(--mh-border); }
+.admin-booking-card:active { background: var(--mh-surface-sunken); }
+
+/* Buttons */
+.admin-btn { border-radius: 8px; font-weight: 600; }
+.admin-btn-primary { background: var(--mh-green-700); border-color: var(--mh-green-700); }
+.admin-btn-primary:hover { background: var(--mh-green-800); filter: none; }
+.admin-btn-outline { background: var(--mh-surface); border-color: var(--color-neutral-300); }
+.admin-btn-outline:hover { background: var(--mh-surface-sunken); }
+.admin-home-qa-btn { background: var(--mh-surface-sunken); border-color: var(--mh-border); color: var(--mh-green-800); }
+.admin-home-qa-btn:hover { background: var(--mh-divider); }
+
+/* Schedule range tabs: quiet chips, active one in brand green */
+.admin-range-tab { border-color: var(--mh-border); background: var(--mh-surface); color: var(--mh-muted); font-weight: 600; }
+.admin-range-tab:hover { background: var(--mh-surface-sunken); }
+.admin-range-tab.is-active { background: var(--mh-green-700); border-color: var(--mh-green-700); color: #ffffff; }
+.admin-calendar-nav-label { font-weight: 700; }
+
+/* Form fields: clear focus ring in brand green */
+.admin-field input:focus,
+.admin-field select:focus,
+.admin-field textarea:focus { outline: 2px solid color-mix(in srgb, var(--mh-green-700) 35%, transparent); outline-offset: 1px; border-color: var(--mh-green-700); }
+
+/* Home: primary quick action + Net tile in brand green, not black */
+.admin-home-page .admin-home-qa-btn:first-child { background: var(--mh-green-700); border-color: var(--mh-green-700); color: #ffffff; }
+.admin-home-page .admin-home-qa-btn:first-child:hover { background: var(--mh-green-800); }
+.admin-home-pulse-item-net { background: var(--mh-green-700); }
+.admin-home-pulse-item-net .admin-home-pulse-label,
+.admin-home-page .admin-home-pulse-item-net .admin-home-pulse-label { color: #e6f1da; }
+.admin-home-pulse-item-net .admin-home-pulse-value { color: #ffffff; }
+
+/* Schedule money strip: light cards with colored labels instead of solid
+   blue/red/green bars (same 4-across layout, same buttons) */
+.admin-schedule-financials { background: var(--mh-border); border: 1px solid var(--mh-border); box-shadow: var(--mh-shadow); }
+.admin-financial-card { background: var(--mh-surface); border-right-color: var(--mh-border); }
+.admin-financial-revenue, .admin-financial-booked, .admin-financial-expenses, .admin-financial-net { background: var(--mh-surface); }
+.admin-financial-value { color: var(--mh-text); font-family: var(--font-heading); font-weight: 600; font-size: 15px; letter-spacing: 0.01em; }
+.admin-financial-revenue .admin-financial-label { color: var(--mh-green-700); }
+.admin-financial-booked .admin-financial-label { color: #1d4ed8; }
+.admin-financial-expenses .admin-financial-label { color: #b91c1c; }
+.admin-financial-net { background: var(--mh-surface-sunken); }
+.admin-financial-net .admin-financial-label { color: var(--mh-green-800); }
+.admin-financial-net.is-negative { background: #fdecec; }
+.admin-financial-net.is-negative .admin-financial-label,
+.admin-financial-net.is-negative .admin-financial-value { color: #b91c1c; }
+button.admin-financial-card:hover { background: var(--mh-surface-sunken); }
+.admin-quick-expense-bar { border: 1px solid var(--mh-border); box-shadow: var(--mh-shadow); }
+.admin-calendar-nav-label { font-style: normal; text-transform: uppercase; font-size: 18px; letter-spacing: 0.01em; }
+
+/* Home greeting in the same Antonio caps as other page titles */
+.admin-home-page .admin-home-greeting h1 { font-family: var(--font-heading); font-size: clamp(26px, 6.5vw, 32px); line-height: 1.1; letter-spacing: 0.01em; }
