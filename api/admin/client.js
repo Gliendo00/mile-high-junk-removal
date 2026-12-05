@@ -98,7 +98,7 @@ module.exports = async (req, res) => {
     const bookingsRes = await supabase
       .from("bookings")
       .select(
-        "id, service_type, appointment_date, time_window, exact_time, status, estimated_price, estimated_price_max, final_price, is_complimentary, service_address, service_city, service_state, service_zip, created_at, review_request_sent_at"
+        "id, service_type, appointment_date, time_window, exact_time, status, estimated_price, estimated_price_max, final_price, is_complimentary, service_address, service_city, service_state, service_zip, created_at, review_request_sent_at, operational_note"
       )
       .eq("customer_id", id)
       .order("created_at", { ascending: false });
@@ -160,6 +160,9 @@ module.exports = async (req, res) => {
         revenueAmount: revenueAmount,
         revenueSource: revenueSource,
         createdAt: b.created_at,
+        // "How'd it go?" completion note (bookings.operational_note), internal
+        // only, shown under the job in this client's job history.
+        operationalNote: b.operational_note || null,
         // Historical job location — always this booking's own snapshot first.
         // The fallback to the client's current address only covers a legacy
         // booking with no snapshot of its own (same behavior as

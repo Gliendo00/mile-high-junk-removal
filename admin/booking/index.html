@@ -97,6 +97,23 @@
       </div>
     </section>
 
+    <!-- 6b. Completion Notes — "How'd it go?" (bookings.operational_note):
+         a quick, internal-only note, never shown to the customer. Captured
+         when the job is marked completed (admin/job-closeout.js); this
+         section is for viewing/correcting it afterward. Completed jobs only:
+         admin/booking-detail.js shows/hides this whole section by its id.
+         Moved out of the Payments section, where it was easy to miss. -->
+    <section class="admin-section" id="d-operational-note-row" style="display:none">
+      <h2>Completion Notes</h2>
+      <div class="admin-row">
+        <div class="admin-row-label">How'd it go?</div>
+        <div class="admin-row-value">
+          <span id="d-operational-note-text" style="white-space:pre-wrap">Not recorded</span>
+          <button type="button" id="d-operational-note-edit-btn" class="admin-btn admin-btn-outline" style="margin-left:10px;padding:2px 10px;min-height:auto;">Add</button>
+        </div>
+      </div>
+    </section>
+
     <!-- 7. Dumpster information, when applicable -->
     <section class="admin-section" id="d-dumpster-section" style="display:none">
       <h2>Dumpster Rental</h2>
@@ -339,20 +356,6 @@
             <input type="checkbox" id="d-review-request-checkbox">
             <span id="d-review-request-text">Not sent</span>
           </label>
-        </div>
-      </div>
-      <!-- Site Improvement Agent, Phase 3 — "How'd it go?" (bookings.
-           operational_note): a quick, internal-only operational note,
-           never shown to the customer. Completed-only, same
-           show/hide + edit-in-place-via-prompt pattern as Tip/Review
-           request above. Captured inline the moment a job becomes
-           completed (see admin/booking-detail.js's saveStatus()); this
-           row is for viewing/correcting it afterward. -->
-      <div class="admin-row" id="d-operational-note-row" style="display:none">
-        <div class="admin-row-label">How'd it go?</div>
-        <div class="admin-row-value">
-          <span id="d-operational-note-text">Not recorded</span>
-          <button type="button" id="d-operational-note-edit-btn" class="admin-btn admin-btn-outline" style="margin-left:10px;padding:2px 10px;min-height:auto;">Add</button>
         </div>
       </div>
       <div id="d-job-payments-list" class="admin-charges-list"></div>

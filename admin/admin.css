@@ -1597,6 +1597,17 @@ button.admin-financial-card:focus-visible {
   color: var(--color-text, #201e1d);
   margin-bottom: 8px;
 }
+/* Completion note ("How'd it go?") under a job in client job history. */
+.admin-card-completion-note {
+  font-size: 14px;
+  color: var(--color-neutral-700, #5c554b);
+  background: var(--color-neutral-100, #f6f2ea);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  white-space: pre-wrap;
+}
+.admin-card-completion-note-label { font-weight: 700; }
 .admin-card-footer {
   display: flex;
   align-items: center;

@@ -135,6 +135,15 @@ document.addEventListener('DOMContentLoaded', function () {
     if (b.timeLabel) whenParts.push(b.timeLabel);
     a.appendChild(el('div', 'admin-card-when', whenParts.join(' · ')));
 
+    // Completion note ("How'd it go?"), so past job notes can be read
+    // straight from the client's job history.
+    if (b.operationalNote) {
+      var noteEl = el('div', 'admin-card-completion-note');
+      noteEl.appendChild(el('span', 'admin-card-completion-note-label', 'Completion note: '));
+      noteEl.appendChild(document.createTextNode(b.operationalNote));
+      a.appendChild(noteEl);
+    }
+
     var footer = el('div', 'admin-card-footer');
     // Status-aware (Phase 3C Stage 2.5 addendum) — see admin/schedule.js's
     // identical comment: completed prefers the ledger-sourced
