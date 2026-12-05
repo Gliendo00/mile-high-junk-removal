@@ -283,7 +283,12 @@ try {
     const goldenEntries = loaded.entries.filter((e) => e.rotationSlug === "golden");
     assert.ok(goldenEntries.length > 0, "expected at least the real genuine post-fix fetch's operational entry for golden");
     assert.ok(goldenEntries.every((e) => e.purpose !== "diagnostic"), "no diagnostic-purpose entry should ever reach loadFirstPartyEvidence()'s operational entries, for golden or any other slug");
-    const freshSlugs = freshlyEvidencedRotationSlugs(loaded.entries);
+    // Evaluate freshness as of one day after the newest real Golden fetch,
+    // not today: real evidence ages past its 21-day window, which would
+    // otherwise make this test fail purely with the passage of time.
+    const newestGoldenFetch = Math.max(...goldenEntries.map((e) => new Date(e.fetchedAt).getTime()));
+    const asOf = new Date(newestGoldenFetch + 24 * 60 * 60 * 1000);
+    const freshSlugs = freshlyEvidencedRotationSlugs(loaded.entries, asOf);
     assert.strictEqual(freshSlugs.has("golden"), true, "a genuine, non-diagnostic operational entry now exists for golden, so it correctly reads as having real evidence");
   });
 

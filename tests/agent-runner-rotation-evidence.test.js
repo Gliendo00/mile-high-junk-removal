@@ -295,8 +295,13 @@ async function main() {
     const { findings } = gatherFindings();
     const { evidence: completedJobEvidence } = loadCompletedJobEvidence();
     const completedJobCitySummary = summarizeByCity(completedJobEvidence);
-    const [top] = computePriorities({ state: { byCitySlug: {} }, currentFindings: findings, completedJobCitySummary, limit: 1 });
-    assert.ok(top, "expected at least one rotation pick to exist");
+    // Use the highest-ranked PAGELESS pick: picks that already have a city
+    // page are deliberately not researched through rotation evidence, and
+    // real completed-job evidence can push such a city (e.g. Denver) to #1.
+    const allPicks = computePriorities({ state: { byCitySlug: {} }, currentFindings: findings, completedJobCitySummary, limit: 1000 });
+    const topIndex = allPicks.findIndex((p) => !p.hasPage);
+    const top = allPicks[topIndex];
+    assert.ok(top, "expected at least one pageless rotation pick to exist");
 
     await withIsolatedRotationSlugEvidence(top.slug, async () => {
       const evidence = makeFirstPartyEvidence({
@@ -318,13 +323,13 @@ async function main() {
           runType: "weekly",
           logPath,
           rotationStatePath,
-          rotationLimit: 1,
+          rotationLimit: topIndex + 1,
           syncProposals: false,
           skipLock: true,
         });
         assert.ok(record.report.rotation);
         const pick = record.report.rotation.picks.find((p) => p.slug === top.slug);
-        assert.ok(pick, `expected the #1 pick (${top.slug}) to appear in the report`);
+        assert.ok(pick, `expected the top pageless pick (${top.slug}) to appear in the report`);
         assert.strictEqual(pick.researched, true);
         assert.strictEqual(pick.firstPartyEvidence.length, 1);
         assert.strictEqual(pick.firstPartyEvidence[0].rotationSlug, top.slug);

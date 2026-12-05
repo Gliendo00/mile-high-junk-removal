@@ -123,8 +123,12 @@ async function main() {
   await test("a failed run is recorded with failed:true, a 'failed' healthSummary, and NEVER a record that looks like a successful empty run — and the thrown error carries the recorded failure for the CLI to surface", async () => {
     const logPath = tmpPath(".ndjson");
     const originalReaddirSync = fs.readdirSync;
+    // Match the directory the scan actually reads (agent/config.js's
+    // PAGE_GLOB_DIR), not a hard-coded folder name, so the simulated
+    // failure fires in any checkout: site/, a worktree, or CI.
+    const scanDir = path.resolve(require("../agent/config").PAGE_GLOB_DIR);
     fs.readdirSync = function (...args) {
-      if (typeof args[0] === "string" && args[0].replace(/\\/g, "/").endsWith("/milehighjunkremovalsite/site")) {
+      if (typeof args[0] === "string" && path.resolve(args[0]) === scanDir) {
         throw new Error("simulated scan failure for this test");
       }
       return originalReaddirSync.apply(fs, args);

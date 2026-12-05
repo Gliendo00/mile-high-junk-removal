@@ -499,7 +499,9 @@ test("outcomes: nothing / dry-run / key-mismatch / submitted / failed", async ()
 // ---------------------------------------------------------------- workflow guards
 
 test("workflow only runs automatically on successful Production deployments", () => {
-  const yml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "indexnow.yml"), "utf8");
+  // Normalize CRLF: Windows checkouts (core.autocrlf=true) store this file
+  // with \r\n, which the line-based patterns below would otherwise miss.
+  const yml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "indexnow.yml"), "utf8").replace(/\r\n/g, "\n");
   assert.ok(/^\s*push:\s*\n\s*branches: \[main\]\s*$/m.test(yml), "push trigger limited to main");
   assert.ok(/^\s*schedule:\s*\n(\s*#.*\n)*\s*- cron: "40 14 \* \* \*"/m.test(yml), "daily safety-net run");
   assert.ok(/08:40 during daylight time/.test(yml), "Denver DST shift documented");

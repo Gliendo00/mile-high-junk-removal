@@ -696,8 +696,13 @@ await test("a generic 'Record workflow start time' step exists, runs uncondition
   });
 
   await test("uses Node 24, matching this project's deployed runtime (vercel.json nodeVersion \"24.x\")", () => {
-    const vercelConfig = JSON.parse(fs.readFileSync(path.join(__dirname, "..", ".vercel", "project.json"), "utf8"));
-    assert.ok(vercelConfig.settings.nodeVersion.startsWith("24"), "sanity-check: .vercel/project.json's own nodeVersion should still be 24.x");
+    // .vercel/ is gitignored and only exists in a checkout linked with
+    // `vercel link`, so the cross-check runs only where it is present.
+    const vercelProjectPath = path.join(__dirname, "..", ".vercel", "project.json");
+    if (fs.existsSync(vercelProjectPath)) {
+      const vercelConfig = JSON.parse(fs.readFileSync(vercelProjectPath, "utf8"));
+      assert.ok(vercelConfig.settings.nodeVersion.startsWith("24"), "sanity-check: .vercel/project.json's own nodeVersion should still be 24.x");
+    }
     assert.ok(/node-version:\s*["']?24["']?/.test(code));
   });
 
