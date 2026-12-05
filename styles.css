@@ -800,3 +800,33 @@ body.public-site {
 @media (prefers-reduced-motion: reduce) {
   .public-site .btn { transition: none; }
 }
+
+/* — company summary + credentials strip (brand/entity block) — */
+.company-summary { max-width: 820px; margin: 0 auto; text-align: center; }
+.company-summary .lede { margin-bottom: 18px; }
+.cred-strip {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px;
+  list-style: none; margin: 0 0 16px; padding: 0;
+}
+.cred-strip li {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: var(--pill-radius);
+  background: #fff; border: 1px solid var(--color-divider);
+  font-size: 14px; font-weight: 600; color: var(--color-text);
+}
+.cred-strip li svg { flex: none; color: var(--color-accent-700); }
+.cred-strip a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.company-summary-links { font-size: 14px; margin: 0; }
+.company-summary-links a { font-weight: 600; color: var(--color-accent-700); }
+.case-study {
+  background: #fff; border: 1px solid var(--color-divider); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm); padding: 28px; max-width: 860px; margin: 0 auto;
+}
+.case-study h3 { font-size: 20px; margin: 18px 0 6px; }
+.case-study p { line-height: 1.65; }
+.case-study-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; padding: 0; list-style: none; }
+.case-study-facts li { font-size: 13px; padding: 4px 12px; border-radius: var(--pill-radius); background: var(--color-accent-100); color: var(--color-accent-800); font-weight: 600; }
+@media (max-width: 560px) {
+  .cred-strip li { font-size: 13px; padding: 6px 12px; }
+  .case-study { padding: 20px; }
+}
