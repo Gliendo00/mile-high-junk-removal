@@ -6,6 +6,25 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  // Internal-traffic opt-out: open any page with ?internal=1 once on a device
+  // and GA stops counting that browser (?internal=0 turns counting back on).
+  (function () {
+    try {
+      var m = /[?&]internal=([01])(?:&|$)/.exec(location.search);
+      if (m) {
+        if (m[1] === '1') localStorage.setItem('mhjr_internal', '1');
+        else localStorage.removeItem('mhjr_internal');
+        document.addEventListener('DOMContentLoaded', function () {
+          var d = document.createElement('div');
+          d.textContent = m[1] === '1' ? 'This device is no longer counted in website analytics.' : 'This device is counted in website analytics again.';
+          d.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99999;max-width:90vw;background:#1a1a1a;color:#fff;padding:12px 18px;border-radius:8px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3)';
+          document.body.appendChild(d);
+          setTimeout(function () { d.remove(); }, 6000);
+        });
+      }
+      if (localStorage.getItem('mhjr_internal') === '1') window['ga-disable-G-WC7NX6SETQ'] = true;
+    } catch (e) {}
+  })();
   gtag('js', new Date());
 
   gtag('config', 'G-WC7NX6SETQ');
