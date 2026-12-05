@@ -801,7 +801,7 @@ body.public-site {
   .public-site .btn { transition: none; }
 }
 
-/* — company summary + credentials strip (brand/entity block) — */
+/* company summary + credentials strip (brand/entity block) */
 .company-summary { max-width: 820px; margin: 0 auto; text-align: center; }
 .company-summary .lede { margin-bottom: 18px; }
 .cred-strip {
