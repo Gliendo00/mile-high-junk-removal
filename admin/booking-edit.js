@@ -85,6 +85,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var serviceTypeSelect = document.getElementById('service-type');
 
   var serviceAddressInput = document.getElementById('service-address');
+  // Optional Unit / Apt box, folded into the saved street line (admin/address-unit.js).
+  var serviceUnit = window.AdminAddressUnit ? window.AdminAddressUnit.attach(serviceAddressInput) : null;
   var serviceCityInput = document.getElementById('service-city');
   var serviceStateInput = document.getElementById('service-state');
   var serviceZipInput = document.getElementById('service-zip');
@@ -350,7 +352,8 @@ document.addEventListener('DOMContentLoaded', function () {
       ? 'Manually set — will not shift if the delivery date changes.'
       : 'Currently auto-set to 5 days after the delivery date. Change it here to override.';
 
-    serviceAddressInput.value = serviceAddress.address || '';
+    if (serviceUnit) serviceUnit.set(serviceAddress.address || '');
+    else serviceAddressInput.value = serviceAddress.address || '';
     serviceCityInput.value = serviceAddress.city || '';
     serviceStateInput.value = serviceAddress.state || '';
     serviceZipInput.value = serviceAddress.zip || '';
@@ -431,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function () {
       timeWindow: timeMode === 'window' ? timeWindowSelect.value : '',
       exactTime: timeMode === 'exact' ? exactTimeInput.value : '',
       serviceAddress: {
-        address: serviceAddressInput.value.trim(),
+        address: serviceUnit ? serviceUnit.value() : serviceAddressInput.value.trim(),
         city: serviceCityInput.value.trim(),
         state: serviceStateInput.value.trim(),
         zip: serviceZipInput.value.trim(),

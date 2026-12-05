@@ -51,6 +51,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var clientPickerMount = document.getElementById('client-picker-mount');
 
   var serviceAddressInput = document.getElementById('service-address');
+  // Optional Unit / Apt box, folded into the saved street line (admin/address-unit.js).
+  var serviceUnit = window.AdminAddressUnit ? window.AdminAddressUnit.attach(serviceAddressInput) : null;
   var serviceCityInput = document.getElementById('service-city');
   var serviceStateInput = document.getElementById('service-state');
   var serviceZipInput = document.getElementById('service-zip');
@@ -261,7 +263,7 @@ document.addEventListener('DOMContentLoaded', function () {
       timeWindow: timeMode === 'window' ? timeWindowSelect.value : '',
       exactTime: timeMode === 'exact' ? exactTimeInput.value : '',
       serviceAddress: {
-        address: serviceAddressInput.value.trim(),
+        address: serviceUnit ? serviceUnit.value() : serviceAddressInput.value.trim(),
         city: serviceCityInput.value.trim(),
         state: serviceStateInput.value.trim(),
         zip: serviceZipInput.value.trim(),

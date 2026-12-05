@@ -435,6 +435,8 @@ document.addEventListener('DOMContentLoaded', function () {
     sheet.appendChild(fieldRow('Phone', phoneInput));
     sheet.appendChild(fieldRow('Email', emailInput));
     sheet.appendChild(fieldRow('Street Address', addressInput));
+    // Optional Unit / Apt box, folded into the saved street line (admin/address-unit.js).
+    var addressUnit = window.AdminAddressUnit ? window.AdminAddressUnit.attach(addressInput) : null;
     sheet.appendChild(fieldRow('City', cityInput));
     sheet.appendChild(fieldRow('State', stateInput));
     sheet.appendChild(fieldRow('ZIP', zipInput));
@@ -486,7 +488,7 @@ document.addEventListener('DOMContentLoaded', function () {
           lastName: lastNameInput.value.trim(),
           phone: phoneInput.value.trim(),
           email: emailInput.value.trim(),
-          address: addressInput.value.trim(),
+          address: addressUnit ? addressUnit.value() : addressInput.value.trim(),
           city: cityInput.value.trim(),
           state: stateInput.value.trim(),
           zip: zipInput.value.trim(),

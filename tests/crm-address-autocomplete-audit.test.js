@@ -463,7 +463,9 @@ test("Edit Client: attach() runs inside openEditSheet() after the inputs are in 
   const src = read("admin/client-detail.js");
   const body = src.slice(src.indexOf("function openEditSheet()"), src.indexOf("saveBtnEl.addEventListener"));
   assert.ok(body.indexOf("fieldRow('ZIP', zipInput)") < body.indexOf("AdminAddressAutocomplete.attach"));
-  assert.ok(/address: addressInput\.value\.trim\(\),\s*city: cityInput\.value\.trim\(\),\s*state: stateInput\.value\.trim\(\),\s*zip: zipInput\.value\.trim\(\)/.test(src));
+  // The street line may also carry the optional Unit / Apt box
+  // (admin/address-unit.js), with a plain-input fallback.
+  assert.ok(/address: addressUnit \? addressUnit\.value\(\) : addressInput\.value\.trim\(\),\s*city: cityInput\.value\.trim\(\),\s*state: stateInput\.value\.trim\(\),\s*zip: zipInput\.value\.trim\(\)/.test(src));
 });
 
 test("Intake review: attach() runs right after the Job field group is (re-)rendered", () => {
