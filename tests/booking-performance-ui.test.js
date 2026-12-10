@@ -67,7 +67,10 @@ async function main() {
   const root = new Node('section'); api.mount(root);
   await new Promise(resolve => setImmediate(resolve));
   assert(calls.some(url => url.includes('offset=1')), 'Loads all expense pages');
-  const buttons = root.querySelectorAll('button');
+  const allButtons = root.querySelectorAll('button');
+  const viewButtons = allButtons.slice(0, 3), buttons = allButtons.slice(3);
+  assert.deepEqual(viewButtons.map(b => b.textContent), ['Daily', 'Weekly', 'Monthly']);
+  assert.equal(viewButtons[0].attrs['aria-pressed'], 'true', 'Defaults to Daily');
   assert.equal(buttons[1].attrs['aria-pressed'], 'true', 'Defaults to 30D');
   buttons.slice(3).forEach(button => button.onclick());
   assert(root.children.some(n => n.textContent === 'Select a metric to show the chart.'));
@@ -90,6 +93,40 @@ async function main() {
   buttons[0].onclick(); await new Promise(resolve => setImmediate(resolve));
   assert(root.children.some(n => n.textContent === 'Access denied.'));
   assert.equal(context.window.location.href, '', '403 stays on the dashboard instead of redirecting to a nonexistent page');
+  // Weekly and monthly views swap the range buttons and roll days into periods.
+  const okFetch = async url => {
+    calls.push(url); const view = new URL(url, 'http://localhost').searchParams.get('view');
+    const body = view === 'schedule' ? {ok:true,jobs:[]} : view === 'expenses' ? {ok:true,expenses:[],hasMore:false} : {ok:true,otherRevenue:[],hasMore:false};
+    return {ok:true,status:200,json:async () => body};
+  };
+  const rangeGroup = () => root.children.find(n => n.attrs['aria-label'] === 'Business performance date range');
+  for (const [index, labels, pressed, column] of [[1, ['4W','12W','26W'], '12W', 'Week of'], [2, ['3M','6M','12M'], '6M', 'Month']]) {
+    context.adminFetch = okFetch; calls.length = 0;
+    viewButtons[index].onclick(); await new Promise(resolve => setImmediate(resolve));
+    assert.equal(viewButtons[index].attrs['aria-pressed'], 'true');
+    assert.deepEqual(rangeGroup().children.map(b => b.textContent), labels);
+    assert.equal(rangeGroup().children.find(b => b.attrs['aria-pressed'] === 'true').textContent, pressed);
+    assert.equal(root.querySelectorAll('th')[0].textContent, column);
+    assert.equal(root.querySelectorAll('summary')[0].textContent, viewButtons[index].textContent + ' values');
+    const start = new URL(calls.find(u => u.includes('startDate=')), 'http://localhost').searchParams.get('startDate');
+    if (index === 1) assert(start === '2026-01-01' || new Date(start + 'T12:00:00Z').getUTCDay() === 1, 'Weekly range starts on a Monday');
+    else assert(start.endsWith('-01'), 'Monthly range starts on the 1st');
+  }
+  // group(): Monday-Sunday weeks, calendar months, totals preserved.
+  const days = api.aggregate('2026-11-28', '2026-12-08', [], [], []).map((r, i) => Object.assign(r, {revenue: i + 1, expenses: 1, jobs: 1}));
+  assert.deepEqual(JSON.parse(JSON.stringify(api.group(days, 'week'))), [
+    {date:'2026-11-28', revenue:3, expenses:2, jobs:2},
+    {date:'2026-11-30', revenue:42, expenses:7, jobs:7},
+    {date:'2026-12-07', revenue:21, expenses:2, jobs:2}
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(api.group(days, 'month'))), [
+    {date:'2026-11', revenue:6, expenses:3, jobs:3},
+    {date:'2026-12', revenue:60, expenses:8, jobs:8}
+  ]);
+  assert.equal(api.group(days, 'day'), days);
+  assert.equal(api.weekStart('2026-12-13'), '2026-12-07', 'Sunday belongs to the week that started Monday');
+  assert.equal(api.weekStart('2026-12-07'), '2026-12-07');
+  assert.equal(api.monthsBack('2026-02-15', 5), '2025-09-01');
   for (const page of ['booking-new','booking-edit','booking-past']) {
     const html = fs.readFileSync(`admin/${page}/index.html`, 'utf8');
     assert(html.includes('type="hidden" id="exact-time"'));
