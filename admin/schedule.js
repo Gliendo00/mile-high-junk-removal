@@ -43,6 +43,28 @@ document.addEventListener('DOMContentLoaded', function () {
   // import.
   var HISTORICAL_FLOOR_ISO = '2026-01-01';
 
+  // The header's "+ New Job" / "+ Past Job" buttons open their forms on
+  // whichever day is selected (day tabs, day-nav, or a Week/Month day),
+  // not always on today. New Job only takes today or later and Past Job
+  // only today or earlier (each form re-validates ?date= itself), so a
+  // date outside a button's range leaves that button on its own default.
+  // null (Week/Month with no day picked, Year) resets both to plain links.
+  var headerNewJob = document.getElementById('header-new-job');
+  var headerPastJob = document.getElementById('header-past-job');
+  function denverTodayIso() {
+    var parts = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+    return parts.year + '-' + parts.month + '-' + parts.day;
+  }
+  function setHeaderJobDate(iso) {
+    var today = denverTodayIso();
+    var valid = typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(iso);
+    if (headerNewJob) headerNewJob.href = '/admin/booking-new/' + (valid && iso >= today ? '?date=' + encodeURIComponent(iso) : '');
+    if (headerPastJob) headerPastJob.href = '/admin/booking-past/' + (valid && iso <= today && iso >= HISTORICAL_FLOOR_ISO ? '?date=' + encodeURIComponent(iso) : '');
+  }
+  window.AdminScheduleJobLinks = { setDate: setHeaderJobDate };
+
   var EMPTY_MESSAGES = {
     today: 'No jobs scheduled for today.',
     tomorrow: 'No jobs scheduled for tomorrow.',
@@ -492,6 +514,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // requested, which matters for `beforeHistoricalFloor`).
   function applyDayResult(body) {
     activeDateIso = body.startDate;
+    setHeaderJobDate(activeDateIso);
     updateDayNav(activeDateIso);
     updateActiveTabForDate(body);
     if (body.beforeHistoricalFloor) {

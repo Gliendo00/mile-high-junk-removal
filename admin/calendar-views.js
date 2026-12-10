@@ -245,11 +245,16 @@ window.AdminCalendarViews = (function () {
   // single day is ever "selected" in Year). Hidden up front on every
   // show*()/load*() so a stale previous date's controls never linger while
   // a new range's own data is still loading.
+  // Both also point the header's + New Job / + Past Job at the selected day
+  // (admin/schedule.js's setHeaderJobDate()), since they run on exactly the
+  // same "a day was picked" / "no single day is picked" moments.
   function showQuickExpenseFor(iso) {
     if (window.AdminQuickExpense) window.AdminQuickExpense.showBar(iso);
+    if (window.AdminScheduleJobLinks) window.AdminScheduleJobLinks.setDate(iso);
   }
   function hideQuickExpense() {
     if (window.AdminQuickExpense) window.AdminQuickExpense.hideBar();
+    if (window.AdminScheduleJobLinks) window.AdminScheduleJobLinks.setDate(null);
   }
 
   // Phase 3C Stage 4: Revenue/Booked/Expenses/Net counters for whichever
