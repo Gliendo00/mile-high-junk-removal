@@ -28,5 +28,77 @@
     "city": "Denver",
     "accessNotes": "When smooth client had branches in the front yard and random debris client has used us several times",
     "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Edgewater",
+    "accessNotes": "Snowy day but went smooth everything was outside",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Aurora",
+    "accessNotes": "Snowy day. Added a little extra platic toys but paid us $25 more to take it!",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Littleton",
+    "accessNotes": "Heavy sectional but it went smooth and quick. \nOutside stairs were cover in ice but we were very careful not to fall.",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Aurora",
+    "accessNotes": "Drive way was blocked. Client had to move his vehicle. The dirt was frozen so it was hard to remove the dirt from the pots.",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Denver",
+    "accessNotes": "Clear trash from garage and removed branches and leaves fron driveway and front porch. It went smooth. Done contactless!",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Denver",
+    "accessNotes": "There was a rat & rat droppings but we cleaned and swept his garage.Customer was happy!  Neighbor in front gave us $20 to haul some bags & boxes from his garage.",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Aurora",
+    "accessNotes": "Client arrived few minutes after us. Job went smooth removed couch, matress and book shelf from basement",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Greenwood Village",
+    "accessNotes": "Drive way was ice but put salt to avoid accidents. It went smooth. Nick was there to direct us. Bulky and heavy sleeper bu we were able ro move it out",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Lakewood",
+    "accessNotes": "Heavy sleeper and couch removed from 2nd floor. And took new furniture up to the 2nd floor from the garage.. It went quick and easy. Good work-out!💪💚♻️",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Littleton",
+    "accessNotes": "Client was happy we clear out his garage from all cardboard/boxes.",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Westminster",
+    "accessNotes": "$275 estimate -$27.50 = $247.50 \nBranches and 2 chairs. Client booked online",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Denver",
+    "accessNotes": "Disassembled king bed & removed frame, matress & box spring from 2nd floor and a recliner.",
+    "outcomeTag": "completed"
   }
 ]
