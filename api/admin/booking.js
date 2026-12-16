@@ -3966,6 +3966,9 @@ function validateManualPaymentFields(body) {
   // at has nothing to validate its amount against (see
   // computeRefundableBalance() below) and nothing to show as "Refund of
   // the $349 Cash payment on Oct 3" in the ledger UI.
+  if (paymentType === "refund" && paymentMethod === "invoice") {
+    return { error: "Please choose how the money was returned to the customer." };
+  }
   if (paymentType === "refund" && !reversesPaymentId) {
     return { error: "Please choose which payment this refund is for." };
   }
@@ -4034,6 +4037,33 @@ function formatMoney(n) {
   return "$" + Number(n).toFixed(2);
 }
 
+// Which of a job's invoices an "Invoice" payment belongs to. Returns
+// { invoiceId } (null when the job has no live invoice) or { status, error }.
+async function findInvoiceForJobPayment(supabase, bookingId, amount) {
+  const { data, error } = await supabase.from("invoices").select(INVOICE_SELECT_COLS).eq("booking_id", bookingId).neq("status", "void");
+  if (error) throw error;
+  const rows = data || [];
+  if (!rows.length) return { invoiceId: null };
+
+  const open = [];
+  for (const row of rows) {
+    const balanceCents = await computeInvoiceBalanceCents(supabase, mapInvoice(row));
+    // A draft is never "paid"; finalizeDraftInvoice() reports an empty one.
+    if (row.status === "draft" || balanceCents > 0) open.push({ row, balanceCents });
+  }
+  if (!open.length) {
+    return { status: 409, error: "This job's invoice is already paid and already counted. There is nothing to record." };
+  }
+  if (open.length > 1) {
+    return { status: 409, error: "This job has more than one unpaid invoice. Open the invoice that was paid and record the payment there." };
+  }
+  const { row, balanceCents } = open[0];
+  if (balanceCents > 0 && Math.round(amount * 100) > balanceCents) {
+    return { status: 400, error: "That is more than the " + formatMoney(balanceCents / 100) + " still due on this job's invoice." };
+  }
+  return { invoiceId: row.id };
+}
+
 // POST ?resource=job-payments — record one generic, booking-level MANUAL
 // payment (cash/Zelle/Venmo/check/card_venmo/other, or a card payment
 // collected outside Stripe, e.g. in person on a card reader this system
@@ -4077,6 +4107,22 @@ async function handleCreateJobPayment(req, res, session) {
     if (bookingRes.data.service_type === "dumpster_pickup") {
       res.status(400).json({ error: "A pickup job cannot carry a payment. Record it against the dumpster rental instead." });
       return;
+    }
+
+    // "Invoice" means the client paid this job's invoice, so the money
+    // belongs on that invoice: it then shows Paid, and the same payment
+    // can't be counted twice. A job with no invoice keeps a plain
+    // booking payment labeled Invoice.
+    if (paymentMethod === "invoice" && !reversesPaymentId) {
+      const target = await findInvoiceForJobPayment(supabase, bookingId, amount);
+      if (target.error) {
+        res.status(target.status).json({ error: target.error });
+        return;
+      }
+      if (target.invoiceId) {
+        req.body = Object.assign({}, body, { invoiceId: target.invoiceId });
+        return handleCreateInvoicePayment(req, res, session);
+      }
     }
 
     // Phase 3D Stage B: a generic booking payment can only reverse another

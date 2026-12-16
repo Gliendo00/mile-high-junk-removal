@@ -12,8 +12,11 @@ const { serviceLabel, timeWindowLabel, effectiveTimeLabel, statusLabel, normaliz
 const { effectiveTimeSortMinutes } = require("../_lib/time-windows");
 const { HISTORICAL_FLOOR_ISO, HISTORICAL_FLOOR_YEAR, HISTORICAL_FLOOR_MONTH } = require("../_lib/historical-floor");
 const { EXPENSE_CATEGORIES, ALL_EXPENSE_CATEGORY_KEYS } = require("../_lib/expense-categories");
-const { VALID_PAYMENT_METHODS: JOB_PAYMENT_METHODS, netCollectedFromLedgerRows, grossCollectedFromLedgerRows, effectiveRevenue } = require("../_lib/job-payments-ledger");
+const { VALID_PAYMENT_METHODS, netCollectedFromLedgerRows, grossCollectedFromLedgerRows, effectiveRevenue } = require("../_lib/job-payments-ledger");
 const { INVOICE_SELECT_COLS, mapInvoice, deriveInvoiceStatus } = require("../_lib/invoice-helpers");
+// Expenses share the job-payment method list, except "invoice": that one only
+// describes money coming in, and expenses' own CHECK constraint rejects it.
+const JOB_PAYMENT_METHODS = VALID_PAYMENT_METHODS.filter((m) => m !== "invoice");
 const { OTHER_REVENUE_TYPES, otherRevenueTypeLabel } = require("../_lib/other-revenue-types");
 const { complimentaryReasonLabel } = require("../_lib/complimentary-reasons");
 const { DUMP_FEE_CATEGORY, parseDumpWeightLbs, lbsToTons, roundTons, summarizeTonnage } = require("../_lib/dump-tonnage");
@@ -293,6 +296,12 @@ module.exports = async (req, res) => {
   // admin/schedule-financials.js can fetch it the same way.
   if (req.query.view === "other-revenue") {
     return handleOtherRevenueList(req, res, supabase);
+  }
+
+  // ?view=invoice-revenue: invoice payments that no completed job already
+  // counts. See handleInvoiceRevenue().
+  if (req.query.view === "invoice-revenue") {
+    return handleInvoiceRevenue(req, res, supabase);
   }
 
   // Batch 6 (Leads consolidation): ?view=leads is the merged, READ-ONLY
@@ -2601,6 +2610,105 @@ async function handleOtherRevenueList(req, res, supabase) {
   } catch (err) {
     console.error("Admin other-revenue list failed:", err && err.stack ? err.stack : err);
     res.status(500).json({ error: "Could not load other revenue." });
+  }
+}
+
+// GET ?view=invoice-revenue&startDate=&endDate= — money collected on invoices
+// (Stripe Pay Now or recorded by an admin) that is NOT already inside a
+// completed job's own revenue, dated by payment_date. Read-only, derived live
+// from job_payments, so a paid invoice reaches Revenue with nothing to enter.
+//
+// Never double-counts: fetchScheduleJobs() already counts every job_payments
+// row of a COMPLETED booking, so those rows are skipped here. What is left is
+// standalone invoices (booking_id null) and invoices on jobs that are not
+// completed yet. Once such a job is completed, its payments move into Job
+// Revenue on the job's own date. Archived jobs stay out, same as Schedule.
+async function handleInvoiceRevenue(req, res, supabase) {
+  const startDate = typeof req.query.startDate === "string" ? req.query.startDate.trim() : "";
+  const endDate = typeof req.query.endDate === "string" ? req.query.endDate.trim() : "";
+  if (!isValidIsoDate(startDate) || !isValidIsoDate(endDate)) {
+    res.status(400).json({ error: "A valid startDate and endDate are required." });
+    return;
+  }
+  if (endDate < startDate) {
+    res.status(400).json({ error: "endDate cannot be before startDate." });
+    return;
+  }
+  const spanDays = Math.round((parseIsoAsUtcMs(endDate) - parseIsoAsUtcMs(startDate)) / 86400000) + 1;
+  if (spanDays > EXPENSES_MAX_RANGE_DAYS) {
+    res.status(400).json({ error: "Date range is too wide." });
+    return;
+  }
+
+  try {
+    const paymentsRes = await supabase
+      .from("job_payments")
+      .select("id, invoice_id, booking_id, amount, payment_type, payment_date")
+      .not("invoice_id", "is", null)
+      .is("voided_at", null)
+      .gte("payment_date", startDate)
+      .lte("payment_date", endDate)
+      .order("payment_date", { ascending: false });
+    if (paymentsRes.error) throw paymentsRes.error;
+    let rows = paymentsRes.data || [];
+
+    const bookingIds = Array.from(new Set(rows.map((r) => r.booking_id).filter(Boolean)));
+    if (bookingIds.length) {
+      const bookingsRes = await supabase.from("bookings").select("id, status, archived_at").in("id", bookingIds);
+      if (bookingsRes.error) throw bookingsRes.error;
+      const bookingsById = {};
+      (bookingsRes.data || []).forEach((b) => {
+        bookingsById[b.id] = b;
+      });
+      rows = rows.filter((r) => {
+        if (!r.booking_id) return true;
+        const b = bookingsById[r.booking_id];
+        return !!b && !b.archived_at && normalizedStatus(b.status) !== "completed";
+      });
+    }
+
+    const invoicesById = {};
+    const customersById = {};
+    const invoiceIds = Array.from(new Set(rows.map((r) => r.invoice_id)));
+    if (invoiceIds.length) {
+      const invoicesRes = await supabase.from("invoices").select("id, invoice_number, customer_id").in("id", invoiceIds);
+      if (invoicesRes.error) throw invoicesRes.error;
+      (invoicesRes.data || []).forEach((i) => {
+        invoicesById[i.id] = i;
+      });
+      const customerIds = Array.from(new Set((invoicesRes.data || []).map((i) => i.customer_id).filter(Boolean)));
+      if (customerIds.length) {
+        const custRes = await supabase.from("customers").select("id, first_name, last_name").in("id", customerIds);
+        if (custRes.error) throw custRes.error;
+        (custRes.data || []).forEach((c) => {
+          customersById[c.id] = c;
+        });
+      }
+    }
+
+    res.status(200).json({
+      ok: true,
+      startDate: startDate,
+      endDate: endDate,
+      invoiceRevenue: rows.map((r) => {
+        const invoice = invoicesById[r.invoice_id] || {};
+        const customer = customersById[invoice.customer_id];
+        const amount = Number(r.amount) || 0;
+        return {
+          id: r.id,
+          invoiceId: r.invoice_id,
+          invoiceNumber: invoice.invoice_number || null,
+          customerName: customer ? [customer.first_name, customer.last_name].filter(Boolean).join(" ") || null : null,
+          paymentDate: r.payment_date,
+          // Signed, so a plain sum is right: refunds come back negative.
+          amount: r.payment_type === "refund" ? -amount : amount,
+        };
+      }),
+      totalAmount: netCollectedFromLedgerRows(rows),
+    });
+  } catch (err) {
+    console.error("Admin invoice-revenue failed:", err && err.stack ? err.stack : err);
+    res.status(500).json({ error: "Could not load invoice revenue." });
   }
 }
 

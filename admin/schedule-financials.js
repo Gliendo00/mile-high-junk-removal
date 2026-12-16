@@ -254,6 +254,14 @@ window.AdminScheduleFinancials = (function () {
     return renderRow(row.label, row.amount, metaParts.join(' · '), row.note);
   }
 
+  // Invoice payments no completed job already counts (the server does that
+  // split, see api/admin/bookings.js's handleInvoiceRevenue()).
+  function buildInvoiceRevenueRows(rows) {
+    return (rows || []).map(function (r) {
+      return { id: r.id, name: r.customerName || 'Unknown client', invoiceNumber: r.invoiceNumber, date: r.paymentDate, amount: Number(r.amount) || 0 };
+    });
+  }
+
   function buildExpenseRows(expenseRows) {
     return (expenseRows || []).map(function (e) {
       return { id: e.id, category: e.categoryLabel || e.category, date: e.expenseDate, amount: Number(e.amount) || 0, note: e.note || null, vendor: e.vendor || null };
@@ -289,6 +297,9 @@ window.AdminScheduleFinancials = (function () {
   // em dash for Revenue itself.
   var lastOtherRevenueRows = [];
   var lastOtherRevenueTotal = 0;
+  // Same $0-until-loaded rule as Other Revenue.
+  var lastInvoiceRevenueRows = [];
+  var lastInvoiceRevenueTotal = 0;
 
   function ensureDom() {
     if (domReady) return;
@@ -432,6 +443,13 @@ window.AdminScheduleFinancials = (function () {
           return renderRow(row.name, row.amount, row.service + ' · ' + formatDateShort(row.date));
         },
       },
+      {
+        label: 'Paid Invoices',
+        rows: buildInvoiceRevenueRows(lastInvoiceRevenueRows),
+        rowToEl: function (row) {
+          return renderRow(row.name, row.amount, (row.invoiceNumber || 'Invoice') + ' · ' + formatDateShort(row.date));
+        },
+      },
       { label: 'Metal Recycling', rows: buildOtherRevenueRowsByType(lastOtherRevenueRows, 'metal_recycling'), rowToEl: otherRevenueRowToEl },
       { label: 'Resale Sales', rows: buildOtherRevenueRowsByType(lastOtherRevenueRows, 'resale_sale'), rowToEl: otherRevenueRowToEl },
     ];
@@ -556,6 +574,8 @@ window.AdminScheduleFinancials = (function () {
     lastExpensesTotal = null;
     lastOtherRevenueRows = [];
     lastOtherRevenueTotal = 0;
+    lastInvoiceRevenueRows = [];
+    lastInvoiceRevenueTotal = 0;
 
     var seq = ++requestSeq;
     var totals = computeFromJobs(lastJobs);
@@ -566,7 +586,7 @@ window.AdminScheduleFinancials = (function () {
     // settles (see the two .then() calls below, each of which re-renders
     // through this same helper).
     function currentRevenue() {
-      return totals.revenue + (lastOtherRevenueTotal || 0);
+      return totals.revenue + (lastOtherRevenueTotal || 0) + (lastInvoiceRevenueTotal || 0);
     }
 
     // Revenue/Booked render immediately (everything needed for Job
@@ -596,6 +616,23 @@ window.AdminScheduleFinancials = (function () {
       })
       .catch(function () {
         // Non-blocking, same posture as the expenses fetch below.
+      });
+
+    adminFetch('/api/admin/bookings?view=invoice-revenue&startDate=' + encodeURIComponent(startDate) + '&endDate=' + encodeURIComponent(endDate))
+      .then(function (res) {
+        if (!res.ok) return null;
+        return res.json().catch(function () { return null; });
+      })
+      .then(function (body) {
+        if (seq !== requestSeq) return; // superseded by a newer range/date
+        if (body && typeof body.totalAmount === 'number') {
+          lastInvoiceRevenueTotal = body.totalAmount;
+          lastInvoiceRevenueRows = Array.isArray(body.invoiceRevenue) ? body.invoiceRevenue : [];
+        }
+        render(currentRevenue(), totals.booked, lastExpensesTotal);
+      })
+      .catch(function () {
+        // Non-blocking, same posture as the Other Revenue fetch above.
       });
 
     adminFetch('/api/admin/bookings?view=expenses&startDate=' + encodeURIComponent(startDate) + '&endDate=' + encodeURIComponent(endDate))

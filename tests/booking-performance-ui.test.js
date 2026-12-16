@@ -56,12 +56,14 @@ const economicRows = api.aggregate('2026-10-01', '2026-10-01', [
 ], [{expenseDate:'2026-10-01',amount:25},{expenseDate:'2026-10-01',amount:999,voidedAt:'yes'}], []);
 assert.deepEqual(JSON.parse(JSON.stringify(economicRows)), [{date:'2026-10-01',revenue:850,expenses:25,jobs:3}]);
 assert.equal(api.aggregate('2026-10-01','2026-10-01',[{appointmentDate:'2026-10-01',status:'completed',revenueAmount:-50}],[],[])[0].revenue,-50,'Net refunds remain negative');
+// Invoice payments land on their payment date; refunds arrive negative.
+assert.equal(api.aggregate('2026-10-01','2026-10-01',[],[],[],[{paymentDate:'2026-10-01',amount:300},{paymentDate:'2026-10-01',amount:-50},{paymentDate:'2026-09-30',amount:999}])[0].revenue,250);
 async function main() {
   const calls = [];
   context.adminFetch = async url => {
     calls.push(url); const u = new URL(url, 'http://localhost');
     const view = u.searchParams.get('view'); const offset = Number(u.searchParams.get('offset'));
-    const body = view === 'schedule' ? {ok:true,jobs:[]} : view === 'expenses' ? {ok:true,expenses:[{expenseDate:'2026-10-01',amount:1}],hasMore:offset === 0} : {ok:true,otherRevenue:[],hasMore:false};
+    const body = view === 'schedule' ? {ok:true,jobs:[]} : view === 'expenses' ? {ok:true,expenses:[{expenseDate:'2026-10-01',amount:1}],hasMore:offset === 0} : view === 'invoice-revenue' ? {ok:true,invoiceRevenue:[]} : {ok:true,otherRevenue:[],hasMore:false};
     return {ok:true,status:200,json:async () => body};
   };
   const root = new Node('section'); api.mount(root);
@@ -96,7 +98,7 @@ async function main() {
   // Weekly and monthly views swap the range buttons and roll days into periods.
   const okFetch = async url => {
     calls.push(url); const view = new URL(url, 'http://localhost').searchParams.get('view');
-    const body = view === 'schedule' ? {ok:true,jobs:[]} : view === 'expenses' ? {ok:true,expenses:[],hasMore:false} : {ok:true,otherRevenue:[],hasMore:false};
+    const body = view === 'schedule' ? {ok:true,jobs:[]} : view === 'expenses' ? {ok:true,expenses:[],hasMore:false} : view === 'invoice-revenue' ? {ok:true,invoiceRevenue:[]} : {ok:true,otherRevenue:[],hasMore:false};
     return {ok:true,status:200,json:async () => body};
   };
   const rangeGroup = () => root.children.find(n => n.attrs['aria-label'] === 'Business performance date range');

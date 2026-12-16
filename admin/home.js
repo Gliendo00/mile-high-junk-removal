@@ -610,7 +610,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function render(todayBody, weekBody, intakeBody, leadsBody, expensesBody, otherRevenueBody, agentActivityBody) {
+  function render(todayBody, weekBody, intakeBody, leadsBody, expensesBody, otherRevenueBody, invoiceRevenueBody, agentActivityBody) {
     var todayJobs = (todayBody && todayBody.jobs) || [];
     var weekJobs = (weekBody && weekBody.jobs) || [];
     var intakes = (intakeBody && intakeBody.intakes) || [];
@@ -659,10 +659,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var completedRevenueWeek = completedJobsWeek.reduce(function (sum, j) { return sum + completedRevenueAmount(j); }, 0);
     var otherRevenueKnown = otherRevenueBody && typeof otherRevenueBody.totalAmount === 'number';
     var otherRevenueWeek = otherRevenueKnown ? otherRevenueBody.totalAmount : 0;
-    var revenueWeek = completedRevenueWeek + otherRevenueWeek;
+    // Invoice payments no completed job already counts (the server does that
+    // split), so a paid invoice shows up here with nothing to enter.
+    var invoiceRevenueKnown = invoiceRevenueBody && typeof invoiceRevenueBody.totalAmount === 'number';
+    var revenueWeek = completedRevenueWeek + otherRevenueWeek + (invoiceRevenueKnown ? invoiceRevenueBody.totalAmount : 0);
     if (weekKnown) {
       set('stat-revenue-week', formatMoney(revenueWeek));
-      set('stat-revenue-week-sub', otherRevenueKnown ? 'This week' : 'This week · partial');
+      set('stat-revenue-week-sub', otherRevenueKnown && invoiceRevenueKnown ? 'This week' : 'This week · partial');
     } else {
       set('stat-revenue-week', '—');
       set('stat-revenue-week-sub', 'Unavailable');
@@ -740,7 +743,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // the week fetch failed, stage 2 is skipped entirely (see this file's
     // header) rather than guessing a range.
     if (!weekBody || !weekBody.startDate || !weekBody.endDate) {
-      render(todayBody, weekBody, intakeBody, leadsBody, null, null, agentActivityBody);
+      render(todayBody, weekBody, intakeBody, leadsBody, null, null, null, agentActivityBody);
       if (sectionFailures.length) {
         showError('Some sections failed to load: ' + sectionFailures.join(', ') + '. The rest of the dashboard above is showing correctly.');
       }
@@ -751,9 +754,10 @@ document.addEventListener('DOMContentLoaded', function () {
     return Promise.all([
       safeFetch('/api/admin/bookings?view=expenses&' + qs, "This week's expenses"),
       safeFetch('/api/admin/bookings?view=other-revenue&' + qs, "This week's other revenue"),
+      safeFetch('/api/admin/bookings?view=invoice-revenue&' + qs, "This week's paid invoices"),
     ]).then(function (stage2) {
       if (loginRedirected) return;
-      render(todayBody, weekBody, intakeBody, leadsBody, stage2[0], stage2[1], agentActivityBody);
+      render(todayBody, weekBody, intakeBody, leadsBody, stage2[0], stage2[1], stage2[2], agentActivityBody);
       if (sectionFailures.length) {
         showError('Some sections failed to load: ' + sectionFailures.join(', ') + '. The rest of the dashboard above is showing correctly.');
       }

@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
     refunded: 'Refunded',
     void: 'Void',
   };
-  var JOB_PAYMENT_METHOD_TEXT = { card_stripe: 'Card (Stripe)', cash: 'Cash', zelle: 'Zelle', venmo: 'Venmo', check: 'Check', card_venmo: 'Card (Venmo)', other: 'Other' };
+  var JOB_PAYMENT_METHOD_TEXT = { card_stripe: 'Card (Stripe)', cash: 'Cash', zelle: 'Zelle', venmo: 'Venmo', check: 'Check', card_venmo: 'Card (Venmo)', invoice: 'Invoice', other: 'Other' };
 
   var errorBanner = document.getElementById('error-banner');
   var loadingEl = document.getElementById('loading');

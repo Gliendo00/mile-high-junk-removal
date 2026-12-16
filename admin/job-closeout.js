@@ -47,6 +47,7 @@ window.AdminJobCloseout = (function () {
     { value: 'venmo', label: 'Venmo' },
     { value: 'check', label: 'Check' },
     { value: 'card_venmo', label: 'Card (Venmo)' },
+    { value: 'invoice', label: 'Invoice' },
     { value: 'other', label: 'Other' },
   ];
 
@@ -207,6 +208,7 @@ window.AdminJobCloseout = (function () {
       var methodField = el('div', 'admin-field');
       methodField.appendChild(el('label', null, 'Method'));
       methodField.appendChild(methodSelect);
+      methodField.appendChild(el('span', 'admin-field-hint', 'Choose Invoice only if the client has already paid it. Invoices paid online are added automatically.'));
       sheet.appendChild(methodField);
 
       amountInput = document.createElement('input');

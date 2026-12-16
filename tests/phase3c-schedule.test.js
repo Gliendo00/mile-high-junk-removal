@@ -1401,7 +1401,7 @@ function makeFullFakeFinancialsDom() {
 // (Stage 6 / Batch 3) defaults the same way to an empty, successfully-
 // loaded list — $0 contribution, same as every pre-Stage-6 test expects,
 // since none of them pass it explicitly.
-function mountRealFinancialsScript(jobs, expensesBody, otherRevenueBody) {
+function mountRealFinancialsScript(jobs, expensesBody, otherRevenueBody, invoiceRevenueBody) {
   const src = readSrc("admin/schedule-financials.js");
   const fakeDom = makeFullFakeFinancialsDom();
   const body = expensesBody === undefined ? { totalAmount: 0, expenses: [] } : expensesBody;
@@ -1409,7 +1409,8 @@ function mountRealFinancialsScript(jobs, expensesBody, otherRevenueBody) {
   const sandbox = {
     fetch: (url) => {
       const isOtherRevenue = typeof url === "string" && url.indexOf("view=other-revenue") !== -1;
-      const thisBody = isOtherRevenue ? otherBody : body;
+      const isInvoiceRevenue = typeof url === "string" && url.indexOf("view=invoice-revenue") !== -1;
+      const thisBody = isInvoiceRevenue ? invoiceRevenueBody || { totalAmount: 0, invoiceRevenue: [] } : isOtherRevenue ? otherBody : body;
       return thisBody === null ? Promise.resolve({ ok: false }) : Promise.resolve({ ok: true, json: () => Promise.resolve(thisBody) });
     },
     document: fakeDom.document,
@@ -1652,6 +1653,25 @@ test("Revenue counter: Other Revenue adds to Job Revenue once its own fetch reso
       // existing Drill-down Revenue test above. + $225 Other Revenue = $625.
       assert.strictEqual(mounted.els["financial-revenue-value"].textContent, "$625.00");
       assert.strictEqual(mounted.els["financial-net-value"].textContent, "$575.00", "Net = $625 Revenue - $50 Expenses");
+      resolve();
+    });
+  });
+});
+
+test("Paid invoices: add to Revenue and Net on their own, and get their own breakdown group", () => {
+  const mounted = mountRealFinancialsScript(REVENUE_TEST_JOBS, { totalAmount: 50, expenses: [] }, undefined, {
+    totalAmount: 120,
+    invoiceRevenue: [{ id: "p1", invoiceNumber: "INV-2026-1001", customerName: "Test Client", paymentDate: "2026-09-18", amount: 120 }],
+  });
+  return new Promise((resolve) => {
+    setImmediate(() => {
+      assert.strictEqual(mounted.els["financial-revenue-value"].textContent, "$520.00");
+      assert.strictEqual(mounted.els["financial-net-value"].textContent, "$470.00");
+      mounted.els["financial-revenue-card"].click();
+      const sheetState = readOpenSheet(mounted.body);
+      assert.deepStrictEqual(sheetState.groupLabels, ["Job Revenue", "Paid Invoices"]);
+      assert.strictEqual(sheetState.rows[2].name, "Test Client");
+      assert.strictEqual(sheetState.totalText, "Total Revenue $520.00");
       resolve();
     });
   });

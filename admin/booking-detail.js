@@ -1076,7 +1076,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var paymentAddInFlight = false;
   var paymentVoidInFlight = false;
 
-  var JOB_PAYMENT_METHOD_TEXT = { card_stripe: 'Card (Stripe)', cash: 'Cash', zelle: 'Zelle', venmo: 'Venmo', check: 'Check', card_venmo: 'Card (Venmo)', other: 'Other' };
+  var JOB_PAYMENT_METHOD_TEXT = { card_stripe: 'Card (Stripe)', cash: 'Cash', zelle: 'Zelle', venmo: 'Venmo', check: 'Check', card_venmo: 'Card (Venmo)', invoice: 'Invoice', other: 'Other' };
 
   // Tip (bookings.tip_amount) — restored here in the Payments section,
   // alongside Collected/Total received. Edited in place via window.prompt,

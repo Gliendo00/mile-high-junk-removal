@@ -28,8 +28,9 @@
 // sql/2026-09-19_phase3c-job-payments-add-methods.sql, which widens
 // job_payments.payment_method's CHECK constraint to match. "other" requires
 // a description (enforced in handleCreateJobPayment(), not here — this
-// array is only the allowed value list).
-const VALID_PAYMENT_METHODS = ["card_stripe", "cash", "zelle", "venmo", "check", "card_venmo", "other"];
+// array is only the allowed value list). "invoice" (the client paid through
+// an invoice) was added by sql/2026-12-16_job-payments-add-invoice-method.sql.
+const VALID_PAYMENT_METHODS = ["card_stripe", "cash", "zelle", "venmo", "check", "card_venmo", "invoice", "other"];
 const VALID_PAYMENT_TYPES = ["payment", "refund"];
 
 // Phase 3D Stage B — the one centralized resolver every job_payments
@@ -209,6 +210,7 @@ const CUSTOMER_PAYMENT_METHOD_LABELS = {
   zelle: "Zelle",
   venmo: "Venmo",
   check: "Check",
+  invoice: "Invoice",
   other: "Other",
 };
 function customerPaymentMethodLabel(method) {

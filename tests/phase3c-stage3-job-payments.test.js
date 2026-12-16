@@ -307,7 +307,7 @@ test("netCollectedFromLedgerRows: an empty ledger nets to 0", () => {
   assert.strictEqual(netCollectedFromLedgerRows([]), 0);
 });
 test("VALID_PAYMENT_METHODS / VALID_PAYMENT_TYPES are exactly the documented allowlists", () => {
-  assert.deepStrictEqual(VALID_PAYMENT_METHODS.slice().sort(), ["card_stripe", "card_venmo", "cash", "check", "other", "venmo", "zelle"]);
+  assert.deepStrictEqual(VALID_PAYMENT_METHODS.slice().sort(), ["card_stripe", "card_venmo", "cash", "check", "invoice", "other", "venmo", "zelle"]);
   assert.deepStrictEqual(VALID_PAYMENT_TYPES.slice().sort(), ["payment", "refund"]);
 });
 

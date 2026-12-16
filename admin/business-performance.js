@@ -32,7 +32,7 @@ window.AdminBusinessPerformance = (function () {
     });
     return out;
   }
-  function aggregate(start, end, jobs, expenses, otherRevenue) {
+  function aggregate(start, end, jobs, expenses, otherRevenue, invoiceRevenue) {
     var rows = [], byDate = {};
     for (var day = start; day <= end; day = addDays(day, 1)) {
       var row = {date: day, revenue: 0, expenses: 0, jobs: 0};
@@ -50,6 +50,8 @@ window.AdminBusinessPerformance = (function () {
     });
     expenses.forEach(function (entry) { if (!entry.voidedAt && byDate[entry.expenseDate]) byDate[entry.expenseDate].expenses += Number(entry.amount) || 0; });
     otherRevenue.forEach(function (entry) { if (!entry.voidedAt && byDate[entry.revenueDate]) byDate[entry.revenueDate].revenue += Number(entry.amount) || 0; });
+    // Invoice payments no completed job already counts; refunds are negative.
+    (invoiceRevenue || []).forEach(function (entry) { if (byDate[entry.paymentDate]) byDate[entry.paymentDate].revenue += Number(entry.amount) || 0; });
     return rows;
   }
   async function read(url) {
@@ -160,10 +162,10 @@ window.AdminBusinessPerformance = (function () {
       while (cursor <= end) { var parts = cursor.split('-'); months.push(read('/api/admin/bookings?view=schedule&range=month&year=' + parts[0] + '&month=' + Number(parts[1]))); cursor = addDays(cursor, 32).slice(0, 7) + '-01'; }
       var query = 'startDate=' + start + '&endDate=' + end;
       try {
-        var data = await Promise.all([Promise.all(months), pages('expenses', 'expenses', query), pages('other-revenue', 'otherRevenue', query)]);
+        var data = await Promise.all([Promise.all(months), pages('expenses', 'expenses', query), pages('other-revenue', 'otherRevenue', query), pages('invoice-revenue', 'invoiceRevenue', query)]);
         if (current !== request) return;
-        rows = group(aggregate(start, end, data[0].flatMap(function (b) { return b.jobs; }), data[1], data[2]), unit);
-        status.textContent = start + ' – ' + end + ' · Denver dates · ' + (unit === 'day' ? '' : 'Current ' + unit + ' is to date. ') + 'Revenue includes other revenue. Job Count follows the Schedule (pickup visits excluded).';
+        rows = group(aggregate(start, end, data[0].flatMap(function (b) { return b.jobs; }), data[1], data[2], data[3]), unit);
+        status.textContent = start + ' – ' + end + ' · Denver dates · ' + (unit === 'day' ? '' : 'Current ' + unit + ' is to date. ') + 'Revenue includes other revenue and paid invoices. Job Count follows the Schedule (pickup visits excluded).';
         summary.textContent = units[unit].name + ' values';
         var table = el('table', 'admin-wa-performance-table');
         var head = el('tr'); [units[unit].column, 'Revenue', 'Expenses', 'Job Count'].forEach(function (label) { head.appendChild(el('th', '', label)); }); table.appendChild(head);
