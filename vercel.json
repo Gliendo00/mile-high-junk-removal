@@ -55,6 +55,12 @@
   },
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "max-image-preview:large" }
+      ]
+    },
+    {
       "source": "/invoice/(.*)",
       "headers": [
         { "key": "Referrer-Policy", "value": "no-referrer" },
