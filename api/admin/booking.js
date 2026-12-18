@@ -44,6 +44,7 @@ const {
 const { hashAccessToken, encryptAccessToken, decryptAccessToken, generateRawAccessToken, getLinkSecretKey } = require("../_lib/invoice-crypto");
 const { centsToDecimalString, decimalDollarsToPositiveCents } = require("../_lib/money");
 const priceEstimate = require("../_lib/price-estimate");
+const jobReceipt = require("../_lib/job-receipt");
 
 const RESEND_REQUEST_TIMEOUT_MS = 10000; // >= half of PAYMENT_CLAIM_TTL_MS's own 2x-provider-timeout rule, matched to SEND_CLAIM_TTL_MS (20s) the same way
 const SEND_RECOVERY_WINDOW_MS = 23 * 60 * 60 * 1000; // conservative 1h margin under Resend's 24h idempotency-key retention
@@ -111,6 +112,15 @@ module.exports = async (req, res) => {
   // both cases.
   if (req.query.resource === "invoice-payment") {
     if (req.method === "POST") return handleCreateInvoicePayment(req, res, session);
+    res.status(405).json({ error: "Method not allowed" });
+    return;
+  }
+
+  // Job Receipt (2026-12-18) — emails the client a paid receipt built from
+  // this job's recorded payments. Read-only on the ledger; no invoice is
+  // created. See api/_lib/job-receipt.js.
+  if (req.query.resource === "job-receipt") {
+    if (req.method === "POST") return jobReceipt.handleSendJobReceipt(req, res, session);
     res.status(405).json({ error: "Method not allowed" });
     return;
   }

@@ -1155,6 +1155,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     while (jobPaymentsListEl.firstChild) jobPaymentsListEl.removeChild(jobPaymentsListEl.firstChild);
     var payments = data.jobPayments || [];
+    updateSendReceiptButton(booking, payments);
     if (!payments.length) {
       var empty = document.createElement('p');
       empty.className = 'admin-row-value';
@@ -1246,6 +1247,76 @@ document.addEventListener('DOMContentLoaded', function () {
       jobPaymentsListEl.appendChild(row);
     });
   }
+
+  // Job Receipt (2026-12-18) — "Send Receipt" emails the client a paid
+  // receipt built from this job's recorded payments (server re-reads the
+  // ledger; nothing here is trusted for the amounts). Visible only when the
+  // non-voided payments net above $0 and this isn't a pickup leg.
+  var sendReceiptRow = document.getElementById('d-send-receipt-row');
+  var sendReceiptBtn = document.getElementById('d-send-receipt-btn');
+  var sendReceiptHint = document.getElementById('d-send-receipt-hint');
+  var sendReceiptInFlight = false;
+
+  function updateSendReceiptButton(booking, payments) {
+    var net = (payments || []).reduce(function (sum, p) {
+      if (p.isVoided) return sum;
+      return sum + (p.paymentType === 'refund' ? -1 : 1) * Number(p.amount || 0);
+    }, 0);
+    net = Math.round(net * 100) / 100;
+    if (booking.serviceType === 'dumpster_pickup' || !(net > 0)) {
+      sendReceiptRow.style.display = 'none';
+      return;
+    }
+    sendReceiptRow.style.display = 'block';
+    var email = currentCustomer && currentCustomer.email;
+    if (email) {
+      sendReceiptBtn.disabled = false;
+      sendReceiptHint.textContent = 'Emails a paid receipt for ' + formatPrice(net) + ' to ' + email + '.';
+    } else {
+      sendReceiptBtn.disabled = true;
+      sendReceiptHint.textContent = 'Add an email to this client to send a receipt.';
+    }
+  }
+
+  function newReceiptRequestId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  }
+
+  sendReceiptBtn.addEventListener('click', function () {
+    if (sendReceiptInFlight || !bookingId) return;
+    var email = currentCustomer && currentCustomer.email;
+    if (!email) return;
+    if (!window.confirm('Email a paid receipt for this job to ' + email + '?')) return;
+    sendReceiptInFlight = true;
+    sendReceiptBtn.disabled = true;
+    sendReceiptBtn.textContent = 'Sending…';
+    adminFetch('/api/admin/booking?resource=job-receipt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: bookingId, requestId: newReceiptRequestId() }),
+    })
+      .then(function (res) {
+        return res
+          .json()
+          .catch(function () { return null; })
+          .then(function (body) {
+            if (!res.ok) throw new Error((body && body.error) || 'Could not send this receipt.');
+            return body;
+          });
+      })
+      .then(function (body) {
+        showToast('Receipt sent to ' + ((body && body.sentTo) || email) + '.', 'success');
+      })
+      .catch(function (err) {
+        showToast(err.message || 'Could not send this receipt.', 'error');
+      })
+      .then(function () {
+        sendReceiptInFlight = false;
+        sendReceiptBtn.disabled = false;
+        sendReceiptBtn.textContent = 'Send Receipt';
+      });
+  });
 
   function voidJobPayment(paymentId, btn) {
     if (paymentVoidInFlight) return;

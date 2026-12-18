@@ -359,6 +359,13 @@
         </div>
       </div>
       <div id="d-job-payments-list" class="admin-charges-list"></div>
+      <!-- Job Receipt (2026-12-18): emails the client a paid receipt built
+           from the payments listed above. Shown by admin/booking-detail.js
+           only when this job's payments net above $0. No invoice needed. -->
+      <div id="d-send-receipt-row" class="admin-print-hide" style="display:none;margin-top:12px">
+        <button type="button" id="d-send-receipt-btn" class="admin-btn admin-btn-primary">Send Receipt</button>
+        <span id="d-send-receipt-hint" class="admin-field-hint" style="display:block;margin-top:6px"></span>
+      </div>
 
       <div class="admin-form-section" style="margin-top:14px">
         <div class="admin-field">
