@@ -13,12 +13,6 @@
   },
   {
     "serviceType": "junk_removal",
-    "city": "Broomfield",
-    "accessNotes": "Apt clean out 1/2 Load",
-    "outcomeTag": "completed"
-  },
-  {
-    "serviceType": "junk_removal",
     "city": "Denver",
     "accessNotes": "💪🤍❤️🍒🍒Thank you Card!",
     "outcomeTag": "completed"
@@ -99,6 +93,24 @@
     "serviceType": "junk_removal",
     "city": "Denver",
     "accessNotes": "Disassembled king bed & removed frame, matress & box spring from 2nd floor and a recliner.",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Wheat Ridge",
+    "accessNotes": "When we knocked client didn't answer so we called her, but she didn’t answer right away because she was on the phone. After we finished the job, she handed us her credit card, paid, and told us to keep the Bagster.",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Aurora",
+    "accessNotes": "Super heavy caminadora from the basement  plus added extra items but client had to move and quoted her $300 gave us $400 All work completed in an hour💪💚♻️",
+    "outcomeTag": "completed"
+  },
+  {
+    "serviceType": "junk_removal",
+    "city": "Aurora",
+    "accessNotes": "Super smooth got everything done quickly!\n3rd time in a Row almost a full load.\nLeft us a Beautiful Review!",
     "outcomeTag": "completed"
   }
 ]
